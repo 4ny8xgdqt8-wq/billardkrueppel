@@ -1032,6 +1032,7 @@ window.shuffleCurrentTeams = () => {
 
 window.updateUI = () => {
   const currentMode = document.getElementById("mode")?.value || "1:1";
+  const getTN = (a, b) => (a && b ? a + " & " + b : a || b || "");
 
   // Segmented Pills synchronisieren
   const pill1v1 = document.getElementById("match-pill-1v1");
@@ -1141,7 +1142,6 @@ window.updateUI = () => {
   if (ui11) ui11.style.display = m === "1:1" ? "flex" : "none";
   if (ui22) ui22.style.display = m === "2:2" ? "flex" : "none";
 
-  const getTN = (a, b) => (a && b ? a + " & " + b : a || b || "");
   const n1 =
     m === "1:1"
       ? document.getElementById("p1").value
@@ -1170,7 +1170,7 @@ window.updateUI = () => {
   if (currentBreakPlayer && names.includes(currentBreakPlayer)) b.value = currentBreakPlayer;
 
   // Timer starten, wenn Anstoßspieler feststeht
-  if (b.value && !window.matchTimerInterval) {
+  if (b.value && !window.matchTimerInterval && window.winnerNum === 0) {
     window.startMatchTimer();
   }
 
