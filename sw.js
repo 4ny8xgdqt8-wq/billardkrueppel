@@ -1,4 +1,4 @@
-const CACHE_NAME = "billard-20261208.17";
+const CACHE_NAME = "billard-20261208.25";
 const ASSETS = [
   "./",
   "index.html",
@@ -19,6 +19,7 @@ const ASSETS = [
   "js/firebase-service.js",
   "js/app.js",
   "js/offline-state.js",
+  "js/seasonal-effects.js",
   "worker.js",
   "avatars/Daniel.webp",
   "avatars/Thorsten.webp",
