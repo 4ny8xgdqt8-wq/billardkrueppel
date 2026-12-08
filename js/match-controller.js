@@ -708,11 +708,15 @@ let dropdownMode = null;
 window.initDropdowns = () => {
   const modeChanged = dropdownMode !== window.currentAppMode;
   dropdownMode = window.currentAppMode;
+  const activePool = window.getActiveEveningPlayers();
+  const availablePlayers = activePool.length
+    ? window.spieler.filter((player) => activePool.includes(player))
+    : window.spieler;
   document.querySelectorAll(".player-sel").forEach((s) => {
     const previousValue = modeChanged ? "" : s.value;
     s.innerHTML = '<option disabled selected value="">Wählen</option>';
-    window.spieler.forEach((p) => s.options.add(new Option(p, p)));
-    if (previousValue && window.spieler.includes(previousValue)) s.value = previousValue;
+    availablePlayers.forEach((p) => s.options.add(new Option(p, p)));
+    if (previousValue && availablePlayers.includes(previousValue)) s.value = previousValue;
     s.onchange = () => {
       window.breakLocked = false;
       window.winnerNum = 0;
@@ -819,6 +823,8 @@ window.generateRandomMatch = () => {
   try {
     localStorage.setItem("bk_active_evening_players", JSON.stringify(selected));
   } catch (e) {}
+
+  window.initDropdowns();
 
   // Shuffle selected players
   const shuffled = [...selected].sort(() => 0.5 - Math.random());
