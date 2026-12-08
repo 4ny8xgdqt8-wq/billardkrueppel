@@ -1030,6 +1030,183 @@ window.shuffleCurrentTeams = () => {
   }
 };
 
+window.renderMatchEloChart = () => {
+  const canvas = document.getElementById("match-elo-history");
+  const empty = document.getElementById("match-elo-empty");
+  if (!canvas || !empty || window.innerWidth < 1000 || typeof Chart === "undefined") return;
+  const data = window.careerStats?.pData || {};
+  const legend = document.getElementById("match-elo-legend");
+  if (legend) legend.replaceChildren();
+  if (canvas.matchEloChart) { canvas.matchEloChart.destroy(); canvas.matchEloChart = null; }
+
+  // Die Historie enthält einen Wert pro Einsatz; die gemeinsame Achse zeigt alle Matches.
+  const dateValue = (value) => {
+    const parts = String(value || "").match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:[^\d]+(\d{1,2}):(\d{2}))?/);
+    return parts ? new Date(+parts[3], +parts[2] - 1, +parts[1], +(parts[4] || 0), +(parts[5] || 0)).getTime() : 0;
+  };
+  const matches = (window.stats || []).map((match, index) => ({ match, index }))
+    .filter(({ match }) => match && match.d)
+    .sort((a, b) => dateValue(a.match.d) - dateValue(b.match.d) || a.index - b.index);
+  const normalizeDay = (value) => {
+    const parts = String(value || "").match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    return parts ? `${parts[3]}-${parts[2].padStart(2, "0")}-${parts[1].padStart(2, "0")}` : "";
+  };
+  const selected = window.currentSessionDate && window.currentSessionDate !== "all" ? window.currentSessionDate : window.getTodayStr();
+  const selectedDay = normalizeDay(selected);
+  const selectedIndexes = matches.flatMap(({ match }, index) => normalizeDay(match.d) === selectedDay ? [index] : []);
+  const participants = new Set(selectedIndexes.flatMap((index) => [matches[index].match.p1, matches[index].match.p2]
+    .flatMap((team) => String(team || "").split(" & ").map((name) => name.trim()).filter(Boolean))));
+  const players = Object.keys(data).filter((name) => participants.has(name) && Array.isArray(data[name].eloHistory) && data[name].eloHistory.length)
+    .sort((a, b) => (data[b].elo || 0) - (data[a].elo || 0));
+  empty.hidden = players.length > 0;
+  canvas.parentElement.hidden = players.length === 0;
+  if (!players.length) return;
+  const colors = ["#ffcc00", "#4FC3F7", "#34c759", "#ff3b30", "#5856d6", "#ff9f43", "#f58ebd", "#67d6cf"];
+  const datasets = players.map((name, index) => {
+    if (legend) {
+      const item = document.createElement("span");
+      item.style.setProperty("--elo-color", colors[index % colors.length]);
+      item.textContent = name;
+      legend.appendChild(item);
+    }
+    const history = data[name].eloHistory;
+    let position = 0, latest = null;
+    const points = matches.map(({ match }) => {
+      const participants = [...String(match.p1 || "").split(" & "), ...String(match.p2 || "").split(" & ")].map((player) => player.trim());
+      if (participants.includes(name) && position < history.length) latest = history[position++];
+      return latest;
+    });
+    const before = selectedIndexes[0] > 0 ? points[selectedIndexes[0] - 1] : null;
+    return { label: name, data: [before ?? 1000, ...selectedIndexes.map((matchIndex) => points[matchIndex] ?? 1000)], borderColor: colors[index % colors.length], borderWidth: 2, pointRadius: 0, pointHoverRadius: 0, tension: 0.3, fill: false, spanGaps: false };
+  });
+  canvas.matchEloChart = new Chart(canvas, {
+    type: "line",
+    data: { labels: ["Beginn", ...selectedIndexes.map((_, index) => `Match ${index + 1}`)], datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { color: "#8e8e93", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.05)" } },
+        x: { ticks: { color: "#444", font: { size: 8 }, maxRotation: 0 }, grid: { display: false } },
+      },
+    },
+  });
+};
+
+window.renderMatchInsights = () => {
+  const comparison = document.getElementById("match-direct-comparison");
+  if (!comparison) return;
+  const matches = Array.isArray(window.stats) ? window.stats : [];
+  const today = window.getTodayStr();
+  const selected = window.currentSessionDate && window.currentSessionDate !== "all" ? window.currentSessionDate : today;
+  const dateParts = String(selected).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+  if (!dateParts) return;
+  const dateKey = `${dateParts[3]}-${dateParts[2].padStart(2, "0")}-${dateParts[1].padStart(2, "0")}`;
+  const matchDateKey = (value) => {
+    const parts = String(value || "").match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    return parts ? `${parts[3]}-${parts[2].padStart(2, "0")}-${parts[1].padStart(2, "0")}` : "";
+  };
+  const dayMatches = matches.filter((match) => match && matchDateKey(match.d) === dateKey);
+  const recentList = document.getElementById("match-recent-list");
+  if (recentList) {
+    const timeValue = (match) => {
+      const time = String(match.d || "").match(/(?:,|\s)\s*(\d{1,2}):(\d{2})/);
+      return time ? Number(time[1]) * 60 + Number(time[2]) : 0;
+    };
+    const recent = dayMatches.map((match, index) => ({ match, index }))
+      .sort((a, b) => timeValue(b.match) - timeValue(a.match) || b.index - a.index)
+      .slice(0, 3);
+    recentList.replaceChildren();
+    if (!recent.length) {
+      const empty = document.createElement("div");
+      empty.className = "match-recent-detail";
+      empty.textContent = "Für diesen Spieltag sind noch keine Matches erfasst.";
+      recentList.appendChild(empty);
+    }
+    recent.forEach(({ match }) => {
+      const item = document.createElement("article");
+      item.className = "match-recent-item";
+      const title = document.createElement("div");
+      title.className = "match-recent-title";
+      title.textContent = `${match.p1 || "–"}  vs.  ${match.p2 || "–"}`;
+      const detail = document.createElement("div");
+      detail.className = "match-recent-detail";
+      const winner = match.w === 1 ? match.p1 : match.w === 2 ? match.p2 : null;
+      const rest = match.l !== undefined && match.l !== null && match.l !== "" && Number.isFinite(Number(match.l)) ? ` · ${match.l} Restkugeln` : "";
+      detail.textContent = winner ? `🏆 ${winner}${rest}` : "Kein Sieger erfasst";
+      item.append(title, detail);
+      recentList.appendChild(item);
+    });
+  }
+  const members = (team) => String(team || "").split(" & ").map((name) => name.trim()).filter(Boolean);
+  const duration = (match) => {
+    const seconds = Number(match.durationSeconds);
+    if (Number.isFinite(seconds) && seconds > 0) return seconds;
+    const formatted = /^(\d+):(\d{2})$/.exec(match.durationFormatted || "");
+    if (formatted) return Number(formatted[1]) * 60 + Number(formatted[2]);
+    const minutes = Number(match.duration);
+    return Number.isFinite(minutes) && minutes > 0 ? minutes * 60 : 0;
+  };
+  const players = new Set(dayMatches.flatMap((match) => [...members(match.p1), ...members(match.p2)]));
+  const totalSeconds = dayMatches.reduce((total, match) => total + duration(match), 0);
+  const totalMinutes = Math.round(totalSeconds / 60);
+  document.getElementById("match-day-overview-title").textContent = selected === today ? "Heute im Überblick" : "Spieltag im Überblick";
+  document.getElementById("match-day-overview").textContent = `${dayMatches.length} Matches · ${players.size} Spieler · ${Math.floor(totalMinutes / 60)} Std. ${totalMinutes % 60} Min. erfasste Spielzeit`;
+
+  const streaks = new Map();
+  const matchTime = (match) => {
+    const parts = String(match?.d || "").match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:[^\d]+(\d{1,2}):(\d{2}))?/);
+    return parts ? new Date(+parts[3], +parts[2] - 1, +parts[1], +(parts[4] || 0), +(parts[5] || 0)).getTime() : 0;
+  };
+  matches.map((match, index) => ({ match, index }))
+    .filter(({ match }) => match && match.d)
+    .sort((a, b) => matchTime(a.match) - matchTime(b.match) || a.index - b.index)
+    .forEach(({ match }) => {
+    if (match.w !== 1 && match.w !== 2) return;
+    const winners = members(match.w === 1 ? match.p1 : match.p2);
+    const losers = members(match.w === 1 ? match.p2 : match.p1);
+    losers.forEach((name) => streaks.set(name, 0));
+    winners.forEach((name) => streaks.set(name, (streaks.get(name) || 0) + 1));
+  });
+  const activeStreaks = [...streaks].filter(([, count]) => count > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "de"));
+  document.getElementById("match-current-streak").textContent = activeStreaks.length
+    ? activeStreaks.map(([name, count]) => `${name} · ${count} ${count === 1 ? "Sieg" : "Siege"} in Folge`).join("\n")
+    : "Noch keine Siegesserie";
+  const timedMatches = dayMatches.filter((match) => duration(match) > 0);
+  const fastest = timedMatches.reduce((bestMatch, match) => !bestMatch || duration(match) < duration(bestMatch) ? match : bestMatch, null);
+  const longest = timedMatches.reduce((bestMatch, match) => !bestMatch || duration(match) > duration(bestMatch) ? match : bestMatch, null);
+  const formatMatchDuration = (match) => {
+    const seconds = Math.round(duration(match));
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  };
+  const closest = dayMatches.filter((match) => (match.w === 1 || match.w === 2) && match.l !== null && match.l !== undefined && match.l !== "" && Number.isInteger(Number(match.l)) && Number(match.l) >= 0)
+    .reduce((bestMatch, match) => !bestMatch || Number(match.l) < Number(bestMatch.l) ? match : bestMatch, null);
+  const highlights = [
+    fastest ? `⚡ Schnellstes Match · ${formatMatchDuration(fastest)} · ${fastest.p1} gegen ${fastest.p2}` : "⚡ Noch keine Spieldauer erfasst",
+    longest ? `⏱️ Längstes Match · ${formatMatchDuration(longest)} · ${longest.p1} gegen ${longest.p2}` : "⏱️ Noch keine Spieldauer erfasst",
+    closest ? `🎱 Knappster Sieg · ${Number(closest.l)} ${Number(closest.l) === 1 ? "Restkugel" : "Restkugeln"} · ${closest.w === 1 ? closest.p1 : closest.p2}` : "🎱 Noch kein Ergebnis mit Restkugeln",
+  ];
+  document.getElementById("match-day-highlight").textContent = highlights.join("\n");
+
+  const isTeam = document.getElementById("mode")?.value === "2:2";
+  const selectedTeams = (isTeam ? [["t1p1", "t1p2"], ["t2p1", "t2p2"]] : [["p1"], ["p2"]]).map((ids) => ids.map((id) => document.getElementById(id)?.value || ""));
+  const allPlayers = selectedTeams.flat();
+  if (allPlayers.some((name) => !name) || new Set(allPlayers).size !== allPlayers.length) {
+    comparison.textContent = "Spieler auswählen";
+    return;
+  }
+  const teamKey = (names) => names.slice().sort().join("\u0000");
+  const [first, second] = selectedTeams.map(teamKey);
+  let firstWins = 0, secondWins = 0;
+  matches.forEach((match) => {
+    if (!match || (match.w !== 1 && match.w !== 2)) return;
+    const a = teamKey(members(match.p1)), b = teamKey(members(match.p2));
+    if (a === first && b === second) { if (match.w === 1) firstWins++; else secondWins++; }
+    else if (a === second && b === first) { if (match.w === 1) secondWins++; else firstWins++; }
+  });
+  comparison.textContent = `${selectedTeams[0].join(" & ")}  ${firstWins} : ${secondWins}  ${selectedTeams[1].join(" & ")}`;
+};
+
 window.updateUI = () => {
   const currentMode = document.getElementById("mode")?.value || "1:1";
   const getTN = (a, b) => (a && b ? a + " & " + b : a || b || "");
@@ -1198,6 +1375,7 @@ window.updateUI = () => {
 
   if (typeof window.updateMatchProbability === "function")
     window.updateMatchProbability();
+  window.renderMatchInsights?.();
   if (window.updateAvatarPreviews) window.updateAvatarPreviews();
 
   // Check if form is fully ready for "Speichern" cinematic glow

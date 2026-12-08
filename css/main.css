@@ -5654,3 +5654,31 @@ select option {
     font-size: 9px;
   }
 }
+
+/* Matchseite auf großen Bildschirmen; Mobilansicht behält ihre Reihenfolge. */
+.match-entry-column, .match-daily-column { display: contents; }
+.match-desktop-insight { display: none; }
+@media (min-width: 1000px) {
+  #view-aufzeichnen.view.active {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: 12px 20px;
+  }
+  #view-aufzeichnen > .header-container { grid-column: 1 / -1; }
+  .match-entry-column, .match-daily-column { display: block; min-width: 0; }
+  .match-desktop-insight { display: block; text-align: center; padding: 12px; margin-bottom: 8px; }
+  .match-insight-title { color: #d6b669; font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+  .match-insight-value { color: #f2ead1; font-size: 13px; font-weight: 700; line-height: 1.5; margin-top: 8px; overflow-wrap: anywhere; }
+  #match-day-highlight, #match-current-streak { white-space: pre-line; }
+  .match-elo-card { text-align: left; }
+  .match-elo-chart { position: relative; height: 180px; margin-top: 10px; }
+  .match-elo-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; color: #a1aaa3; font-size: 10px; }
+  .match-elo-legend span::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--elo-color); }
+  .match-recent-card { grid-column: 1 / -1; text-align: left; }
+  .match-recent-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .match-recent-item { min-width: 0; padding: 10px 12px; border: 1px solid rgba(214,182,105,.18); border-radius: 12px; background: rgba(0,0,0,.2); }
+  .match-recent-title { color: #f2ead1; font-size: 12px; font-weight: 800; overflow-wrap: anywhere; }
+  .match-recent-detail { color: #a1aaa3; font-size: 11px; line-height: 1.5; margin-top: 4px; overflow-wrap: anywhere; }
+}

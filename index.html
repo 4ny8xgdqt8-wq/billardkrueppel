@@ -163,6 +163,7 @@
               </button>
             </div>
           </div>
+          <div class="match-entry-column">
           <div
             class="match-mode-card cinematic-entry"
             style="animation-delay: 0.1s"
@@ -736,6 +737,10 @@
               Spieler wählen für Prognose
             </div>
           </div>
+          <section class="card match-desktop-insight match-comparison-card" aria-label="Direkter Vergleich">
+            <div class="match-insight-title">⚔️ Direkter Vergleich</div>
+            <div id="match-direct-comparison" class="match-insight-value">Spieler auswählen</div>
+          </section>
           <div id="phase-3-result" style="display: none">
             <div
               id="ball-type-selector"
@@ -768,6 +773,8 @@
             </button>
           </div>
 
+          </div>
+          <aside class="match-daily-column" aria-label="Spieltag">
           <div
             class="card cinematic-entry card-hud tagessieger-pulse match-daily-winner-card"
             style="
@@ -808,6 +815,15 @@
             id="match-daily-duo-card"
             style="display: none; margin-bottom: 6px"
           ></div>
+          <section class="card match-desktop-insight"><div class="match-insight-title">🔥 Aktuelle Siegesserie</div><div id="match-current-streak" class="match-insight-value">–</div></section>
+          <section class="card match-desktop-insight"><div id="match-day-overview-title" class="match-insight-title">Heute im Überblick</div><div id="match-day-overview" class="match-insight-value">–</div></section>
+          <section class="card match-desktop-insight"><div class="match-insight-title">✨ Besonderheiten des Abends</div><div id="match-day-highlight" class="match-insight-value">–</div></section>
+          <section class="stat-card-modern match-desktop-insight match-elo-card" style="--card-accent: #30d158"><div class="stat-card-badge-top">📈 ELO-Verlauf · Spieltag</div><div class="match-elo-chart"><canvas id="match-elo-history" aria-label="ELO-Verlauf des ausgewählten Spieltags" role="img"></canvas></div><div id="match-elo-legend" class="match-elo-legend"></div><div id="match-elo-empty" class="match-insight-value" hidden>Keine ELO-Daten für diesen Spieltag vorhanden.</div></section>
+          </aside>
+          <section class="card match-desktop-insight match-recent-card" aria-label="Letzte Matches des Spieltags">
+            <div class="match-insight-title">🎱 Letzte Matches</div>
+            <div id="match-recent-list" class="match-recent-list"></div>
+          </section>
         </div>
 
         <div id="view-uebersicht" class="view">

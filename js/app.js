@@ -151,12 +151,22 @@ window.updateAllViews = function () {
       window.careerStats,
       window.careerStatsBeforeToday,
     );
+    window.renderMatchInsights?.();
+    window.renderMatchEloChart?.();
   }
 
   if (typeof window.updateModeVisuals === "function") {
     window.updateModeVisuals();
   }
 };
+
+let matchEloResizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(matchEloResizeTimer);
+  matchEloResizeTimer = setTimeout(() => {
+    if (window.viewId === "aufzeichnen") window.renderMatchEloChart?.();
+  }, 200);
+});
 
 // -- 3. Tab Navigation & Ambient Moods (Sofort verfügbar) --
 window.switchV = function (id, el, forcedDir) {

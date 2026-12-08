@@ -495,9 +495,9 @@ window.renderBillardStats = function (
     uniqueDates.find((d) => d === actualTodayStr || d === unpaddedToday) ||
     actualTodayStr;
 
-  // Auf der Matchseite immer den gesamten aktuellen Spieltag anzeigen.
+  // Auf der Matchseite den gewählten Spieltag ohne Statistikfilter anzeigen.
   const isMatchDailyView = filterToday && window.viewId === "aufzeichnen";
-  let currentVal = isMatchDailyView ? actualTodayStr : window.currentSessionDate;
+  let currentVal = window.currentSessionDate;
   if (!currentVal || currentVal === "all") {
     currentVal = filterToday ? actualTodayStr : foundTodayStr;
   }
@@ -2038,6 +2038,9 @@ window.renderBillardStats = function (
         return `<span class="podium-score-pill" style="background:rgba(255,255,255,0.08); color:#8e8e93; border:1px solid rgba(255,255,255,0.15);">${score} Pkt.</span>`;
       };
 
+      const statDailyDuoCard = byId("stat-daily-duo-card");
+      const matchDailyDuoCard = document.getElementById("match-daily-duo-card");
+      window.lastDailyDuos = [];
       if (playerScores.length > 0) {
         let winnerPodiumHtml = "";
         const uniqueScores = [
@@ -2148,11 +2151,6 @@ window.renderBillardStats = function (
           (g) => g && g.m === "2:2" && g.p1 && g.p2 && g.w,
         );
         let heroDuoHtml = "";
-        const statDailyDuoCard = byId("stat-daily-duo-card");
-        const matchDailyDuoCard = document.getElementById(
-          "match-daily-duo-card",
-        );
-
         if (todayTeamMatches.length > 0) {
           const normTeam = (teamStr) =>
             (teamStr || "")
@@ -4721,6 +4719,11 @@ window.renderBillardStats = function (
       dailyWinnerEls.forEach((el) => {
         el.innerText = "-";
       });
+      ["stat-daily-duo-card", "match-daily-duo-card"].forEach((id) => {
+        const card = document.getElementById(id);
+        if (card) { card.style.display = "none"; card.innerHTML = ""; }
+      });
+      window.lastDailyDuos = [];
       window.sessionRecapShareData = null;
     } else {
       const statDailyWinnerCard = document.getElementById(
