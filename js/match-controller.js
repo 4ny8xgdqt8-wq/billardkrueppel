@@ -1048,7 +1048,7 @@ window.renderMatchEloChart = () => {
     .filter(({ match }) => match && match.d)
     .sort((a, b) => dateValue(a.match.d) - dateValue(b.match.d) || a.index - b.index);
   const normalizeDay = (value) => {
-    const parts = String(value || "").match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    const parts = String(value || "").trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
     return parts ? `${parts[3]}-${parts[2].padStart(2, "0")}-${parts[1].padStart(2, "0")}` : "";
   };
   const selected = window.currentSessionDate && window.currentSessionDate !== "all" ? window.currentSessionDate : window.getTodayStr();
