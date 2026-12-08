@@ -1911,7 +1911,7 @@ window.resultGoToStep = (stepNum) => {
   if (targetStep) targetStep.classList.add("active");
 };
 
-const clearResultModalSelections = () => {
+window.clearResultModalSelections = () => {
   document
     .querySelectorAll("#modal-ball-type-selector .ball-type-btn")
     .forEach((btn) => btn.classList.remove("selected"));
@@ -1921,6 +1921,10 @@ const clearResultModalSelections = () => {
   document
     .querySelectorAll("#modal-leftover-grid .billiard-ball")
     .forEach((btn) => btn.classList.remove("selected"));
+  const leftover = document.getElementById("leftover");
+  if (leftover) leftover.value = "";
+  const label = document.getElementById("modal-leftover-grid-selection-label");
+  if (label) label.textContent = "Bitte Restkugeln auswählen";
 };
 
 window.clearResultModalCategory = (category) => {
@@ -1994,7 +1998,7 @@ window.renderBilliardRack = (container, onSelectFnName) => {
     <div class="rack-felt-table">
       <div class="rack-felt-title">🟢 Tisch-Restkugeln des Verlierers beim Lochstoß der 8</div>
       <div class="billiard-rack">
-        <button type="button" class="billiard-ball ball-0 selected" onclick="${onSelectFnName}(0)" title="0 Restkugeln">
+        <button type="button" class="billiard-ball ball-0" onclick="${onSelectFnName}(0)" title="0 Restkugeln">
           0
         </button>
         ${[1, 2, 3, 4, 5, 6, 7]
@@ -2007,7 +2011,7 @@ window.renderBilliardRack = (container, onSelectFnName) => {
           .join("")}
       </div>
       <div id="${labelId}" class="rack-selection-label">
-        Aktuell gewählt: 0 Restkugeln (Volles Abräumen)
+        Bitte Restkugeln auswählen
       </div>
     </div>
   `;
