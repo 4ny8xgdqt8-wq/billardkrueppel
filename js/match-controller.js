@@ -1099,11 +1099,11 @@ window.renderMatchInsights = () => {
   const matches = Array.isArray(window.stats) ? window.stats : [];
   const today = window.getTodayStr();
   const selected = window.currentSessionDate && window.currentSessionDate !== "all" ? window.currentSessionDate : today;
-  const dateParts = String(selected).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+  const dateParts = String(selected).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
   if (!dateParts) return;
   const dateKey = `${dateParts[3]}-${dateParts[2].padStart(2, "0")}-${dateParts[1].padStart(2, "0")}`;
   const matchDateKey = (value) => {
-    const parts = String(value || "").match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    const parts = String(value || "").trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
     return parts ? `${parts[3]}-${parts[2].padStart(2, "0")}-${parts[1].padStart(2, "0")}` : "";
   };
   const dayMatches = matches.filter((match) => match && matchDateKey(match.d) === dateKey);
@@ -1173,7 +1173,8 @@ window.renderMatchInsights = () => {
   const players = new Set(dayMatches.flatMap((match) => [...members(match.p1), ...members(match.p2)]));
   const totalSeconds = dayMatches.reduce((total, match) => total + duration(match), 0);
   const totalMinutes = Math.round(totalSeconds / 60);
-  document.getElementById("match-day-overview-title").textContent = selected === today ? "Heute im Überblick" : "Spieltag im Überblick";
+  const todayKey = matchDateKey(today);
+  document.getElementById("match-day-overview-title").textContent = dateKey === todayKey ? "Heute im Überblick" : `Spieltag ${dateParts[1]}.${dateParts[2]}.${dateParts[3]} im Überblick`;
   document.getElementById("match-day-overview").textContent = `${dayMatches.length} Matches · ${players.size} Spieler · ${Math.floor(totalMinutes / 60)} Std. ${totalMinutes % 60} Min. erfasste Spielzeit`;
 
   const streaks = new Map();

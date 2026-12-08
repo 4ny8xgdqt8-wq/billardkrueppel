@@ -127,7 +127,6 @@ window.updateAllViews = function () {
       window.viewId === "erfolge") &&
     typeof window.renderBillardStats === "function"
   ) {
-    window.renderMatchEloChart?.();
     window.renderBillardStats(
       statsToUse,
       isToday,
@@ -144,6 +143,8 @@ window.updateAllViews = function () {
     window.careerStatsBeforeToday &&
     typeof window.renderBillardStats === "function"
   ) {
+    window.renderMatchInsights?.();
+    window.renderMatchEloChart?.();
     window.renderBillardStats(
       window.stats,
       true,
@@ -152,7 +153,6 @@ window.updateAllViews = function () {
       window.careerStats,
       window.careerStatsBeforeToday,
     );
-    window.renderMatchInsights?.();
   }
 
   if (typeof window.updateModeVisuals === "function") {
