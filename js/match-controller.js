@@ -1107,37 +1107,6 @@ window.renderMatchInsights = () => {
     return parts ? `${parts[3]}-${parts[2].padStart(2, "0")}-${parts[1].padStart(2, "0")}` : "";
   };
   const dayMatches = matches.filter((match) => match && matchDateKey(match.d) === dateKey);
-  const recentList = document.getElementById("match-recent-list");
-  if (recentList) {
-    const timeValue = (match) => {
-      const time = String(match.d || "").match(/(?:,|\s)\s*(\d{1,2}):(\d{2})/);
-      return time ? Number(time[1]) * 60 + Number(time[2]) : 0;
-    };
-    const recent = dayMatches.map((match, index) => ({ match, index }))
-      .sort((a, b) => timeValue(b.match) - timeValue(a.match) || b.index - a.index)
-      .slice(0, 3);
-    recentList.replaceChildren();
-    if (!recent.length) {
-      const empty = document.createElement("div");
-      empty.className = "match-recent-detail";
-      empty.textContent = "Für diesen Spieltag sind noch keine Matches erfasst.";
-      recentList.appendChild(empty);
-    }
-    recent.forEach(({ match }) => {
-      const item = document.createElement("article");
-      item.className = "match-recent-item";
-      const title = document.createElement("div");
-      title.className = "match-recent-title";
-      title.textContent = `${match.p1 || "–"}  vs.  ${match.p2 || "–"}`;
-      const detail = document.createElement("div");
-      detail.className = "match-recent-detail";
-      const winner = match.w === 1 ? match.p1 : match.w === 2 ? match.p2 : null;
-      const rest = match.l !== undefined && match.l !== null && match.l !== "" && Number.isFinite(Number(match.l)) ? ` · ${match.l} Restkugeln` : "";
-      detail.textContent = winner ? `🏆 ${winner}${rest}` : "Kein Sieger erfasst";
-      item.append(title, detail);
-      recentList.appendChild(item);
-    });
-  }
   const members = (team) => String(team || "").split(" & ").map((name) => name.trim()).filter(Boolean);
   const duration = (match) => {
     const seconds = Number(match.durationSeconds);
@@ -1147,6 +1116,60 @@ window.renderMatchInsights = () => {
     const minutes = Number(match.duration);
     return Number.isFinite(minutes) && minutes > 0 ? minutes * 60 : 0;
   };
+  const playerList = document.getElementById("match-session-players");
+  if (playerList) {
+    const playerStats = new Map();
+    dayMatches.forEach((match) => {
+      if (match.w !== 1 && match.w !== 2) return;
+      [members(match.p1), members(match.p2)].forEach((team, index) => {
+        team.forEach((name) => {
+          if (!playerStats.has(name)) playerStats.set(name, { wins: 0, fastest: Infinity, closeWins: 0, restSum: 0, restCount: 0 });
+          const stats = playerStats.get(name);
+          const rest = match.l !== null && match.l !== undefined && match.l !== "" ? Number(match.l) : NaN;
+          const validRest = Number.isInteger(rest) && rest >= 0 && rest <= 7;
+          if (match.w === index + 1) {
+            stats.wins++;
+            if (duration(match) > 0) stats.fastest = Math.min(stats.fastest, duration(match));
+            if (validRest && rest === 1) stats.closeWins++;
+          } else if (validRest) {
+            stats.restSum += rest;
+            stats.restCount++;
+          }
+        });
+      });
+    });
+    const entries = [...playerStats].sort((a, b) => b[1].wins - a[1].wins || a[0].localeCompare(b[0], "de"));
+    playerList.replaceChildren();
+    if (!entries.length) {
+      const empty = document.createElement("div");
+      empty.className = "match-recent-detail";
+      empty.textContent = "Für diesen Spieltag sind noch keine Ergebnisse erfasst.";
+      playerList.appendChild(empty);
+    }
+    entries.forEach(([name, stats]) => {
+      const item = document.createElement("article");
+      item.className = "match-recent-item";
+      const title = document.createElement("div");
+      title.className = "match-recent-title";
+      const avatar = document.createElement("img");
+      avatar.className = "match-session-player-avatar";
+      avatar.src = typeof window.getAvatarUrl === "function" ? window.getAvatarUrl(name) : `avatars/${name}.webp`;
+      avatar.alt = "";
+      avatar.loading = "lazy";
+      avatar.onerror = () => { avatar.style.display = "none"; };
+      const playerName = document.createElement("span");
+      playerName.textContent = name;
+      title.append(avatar, playerName);
+      const detail = document.createElement("div");
+      detail.className = "match-recent-detail";
+      const seconds = Math.round(stats.fastest);
+      const fastest = Number.isFinite(seconds) ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} Min.` : "–";
+      const average = stats.restCount ? (stats.restSum / stats.restCount).toLocaleString("de-DE", { maximumFractionDigits: 1 }) : "–";
+      detail.textContent = `Schnellster Sieg: ${fastest}\nKnappe Siege: ${stats.closeWins}\nØ Restkugeln bei Niederlagen: ${average}`;
+      item.append(title, detail);
+      playerList.appendChild(item);
+    });
+  }
   const players = new Set(dayMatches.flatMap((match) => [...members(match.p1), ...members(match.p2)]));
   const totalSeconds = dayMatches.reduce((total, match) => total + duration(match), 0);
   const totalMinutes = Math.round(totalSeconds / 60);

@@ -5679,6 +5679,7 @@ select option {
   .match-recent-card { grid-column: 1 / -1; text-align: left; }
   .match-recent-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
   .match-recent-item { min-width: 0; padding: 10px 12px; border: 1px solid rgba(214,182,105,.18); border-radius: 12px; background: rgba(0,0,0,.2); }
-  .match-recent-title { color: #f2ead1; font-size: 12px; font-weight: 800; overflow-wrap: anywhere; }
-  .match-recent-detail { color: #a1aaa3; font-size: 11px; line-height: 1.5; margin-top: 4px; overflow-wrap: anywhere; }
+  .match-recent-title { display: flex; align-items: center; gap: 8px; color: #f2ead1; font-size: 12px; font-weight: 800; overflow-wrap: anywhere; }
+  .match-session-player-avatar { width: 34px; height: 34px; flex: 0 0 34px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(214,182,105,.45); }
+  .match-recent-detail { color: #a1aaa3; font-size: 11px; line-height: 1.5; margin-top: 4px; overflow-wrap: anywhere; white-space: pre-line; }
 }
