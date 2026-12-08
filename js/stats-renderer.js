@@ -495,20 +495,24 @@ window.renderBillardStats = function (
     uniqueDates.find((d) => d === actualTodayStr || d === unpaddedToday) ||
     actualTodayStr;
 
-  let currentVal = window.currentSessionDate;
+  // Auf der Matchseite immer den gesamten aktuellen Spieltag anzeigen.
+  const isMatchDailyView = filterToday && window.viewId === "aufzeichnen";
+  let currentVal = isMatchDailyView ? actualTodayStr : window.currentSessionDate;
   if (!currentVal || currentVal === "all") {
     currentVal = filterToday ? actualTodayStr : foundTodayStr;
   }
   todayStr = currentVal;
 
   // Sync Segment Control Buttons (Modus & Zeit)
-  const activeMode = window.modeFilter || "all";
-  document.querySelectorAll(".segment-btn-mode").forEach((btn) => {
-    btn.classList.toggle(
-      "active",
-      btn.getAttribute("data-mode") === activeMode,
-    );
-  });
+  const activeMode = isMatchDailyView ? "all" : window.modeFilter || "all";
+  if (!isMatchDailyView) {
+    document.querySelectorAll(".segment-btn-mode").forEach((btn) => {
+      btn.classList.toggle(
+        "active",
+        btn.getAttribute("data-mode") === activeMode,
+      );
+    });
+  }
 
   if (!filterToday) {
     const activeTime = window.timeFilter || "all";
@@ -520,7 +524,7 @@ window.renderBillardStats = function (
         );
       }
     });
-  } else if (typeof window.updateSegmentBarForView === "function") {
+  } else if (!isMatchDailyView && typeof window.updateSegmentBarForView === "function") {
     window.updateSegmentBarForView("heute");
   }
 
@@ -547,7 +551,7 @@ window.renderBillardStats = function (
   }
 
   // Spieler-Filter auch auf Session-Ebene berücksichtigen
-  if (window.selectedPlayerFilter && window.selectedPlayerFilter !== "all") {
+  if (!isMatchDailyView && window.selectedPlayerFilter && window.selectedPlayerFilter !== "all") {
     const pl = window.selectedPlayerFilter;
     statsToday = statsToday.filter((g) => {
       const p1List = (g.p1 || "").split(" & ").map((s) => s.trim());
