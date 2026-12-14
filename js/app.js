@@ -309,7 +309,22 @@ window.setMatchMode = (mode) => {
 // -- 4. Service Worker & Update-Management --
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js").then((registration) => {
+      const showUpdate = () => {
+        if (!registration.waiting || !navigator.serviceWorker.controller || document.getElementById("app-update-notice")) return;
+        const notice = document.createElement("div");
+        notice.id = "app-update-notice";
+        notice.className = "app-update-notice";
+        notice.setAttribute("role", "status");
+        notice.textContent = "Eine neue Version ist bereit. Schließe alle App-Tabs und öffne die App erneut, um sie zu verwenden.";
+        document.body.appendChild(notice);
+      };
+      showUpdate();
+      registration.addEventListener("updatefound", () => {
+        const worker = registration.installing;
+        worker?.addEventListener("statechange", showUpdate);
+      });
+    }).catch(() => {});
   });
 
 }

@@ -793,15 +793,16 @@ window.populateModalPlayers = () => {
 
   players.forEach((p) => {
     const isAct = modalPlayer === p;
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
     const avatar =
       typeof window.safeGetAvatarUrl === "function"
         ? window.safeGetAvatarUrl(p)
         : `avatars/${p}.webp`;
 
     html += `
-      <button type="button" class="sheet-chip-btn ${isAct ? "active-gold" : ""}" data-sheet-player="${p}" onclick="window.setModalChip('player', '${p}')">
-        <img src="${avatar}" style="width:16px; height:16px; border-radius:50%; object-fit:cover;" onerror="this.src='logo.png'">
-        <span>${p}</span>
+      <button type="button" class="sheet-chip-btn ${isAct ? "active-gold" : ""}" data-sheet-player="${escapeHtml(p)}" onclick="window.setModalChip('player', this.dataset.sheetPlayer)">
+        <img src="${escapeHtml(avatar)}" style="width:16px; height:16px; border-radius:50%; object-fit:cover;" onerror="this.src='logo.png'">
+        <span>${escapeHtml(p)}</span>
       </button>
     `;
   });

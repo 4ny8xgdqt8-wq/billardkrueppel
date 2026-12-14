@@ -2,6 +2,8 @@
    Billardkrüppel Statistics & UI Rendering Engine
    ========================================================================== */
 
+const escapePlayerHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+
 window.playerAvatars = window.playerAvatars || {
   Daniel: "avatars/Daniel.webp",
   Thorsten: "avatars/Thorsten.webp",
@@ -1260,7 +1262,7 @@ window.renderBillardStats = function (
                   <img src="${safeGetAvatarUrl(p)}" class="session-player-avatar ${currentAchs.length > 0 ? "gold" : ""}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'">
                   <div style="display:none; width:32px; height:32px; border-radius:50%; background:#1e293b; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">👤</div>
                   <div>
-                    <div class="session-player-name">${p}</div>
+                    <div class="session-player-name">${escapePlayerHtml(p)}</div>
                     <div class="session-player-sub">${subInfo}</div>
                   </div>
                 </div>
@@ -1285,7 +1287,7 @@ window.renderBillardStats = function (
                     <span class="ach-vip-lvl-badge">${currentLvl.icon}</span>
                   </div>
                   <div>
-                    <div class="ach-vip-name">${p}</div>
+                    <div class="ach-vip-name">${escapePlayerHtml(p)}</div>
                     <div class="ach-vip-rank">RANG ${currentLvlIndex} • ${currentLvl.title}</div>
                   </div>
                 </div>
@@ -1351,7 +1353,7 @@ window.renderBillardStats = function (
       } else {
         // "Alle Spieler" Übersicht: Klick filtert direkt auf den Spieler und öffnet den VIP Showcase
         playerBoxHtml = `
-            <div class="ach-vip-all-box cinematic-entry" style="animation-delay: ${idx * 0.06}s; cursor:pointer;" onclick="window.setAchPlayerFilter('${p}')">
+            <div class="ach-vip-all-box cinematic-entry" style="animation-delay: ${idx * 0.06}s; cursor:pointer;" data-player="${escapePlayerHtml(p)}" onclick="window.setAchPlayerFilter(this.dataset.player)">
               <div class="ach-vip-all-header" style="cursor:pointer;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                   <div style="display:flex; align-items:center; gap:12px;">
@@ -1361,7 +1363,7 @@ window.renderBillardStats = function (
                       <span class="ach-vip-lvl-badge" style="font-size:1rem;">${currentLvl.icon}</span>
                     </div>
                     <div>
-                      <div class="ach-vip-name" style="font-size:1.1rem;">${p}</div>
+                      <div class="ach-vip-name" style="font-size:1.1rem;">${escapePlayerHtml(p)}</div>
                       <div class="ach-vip-rank" style="font-size:0.7rem;">RANG ${currentLvlIndex} • ${currentLvl.title}</div>
                     </div>
                   </div>
@@ -1720,9 +1722,9 @@ window.renderBillardStats = function (
           ${labels
             .map(
               (p) => `
-            <button class="player-segment-btn ${activePlayer === p ? "active" : ""}" onclick="window.setAchPlayerFilter('${p}')">
-              <img src="${safeGetAvatarUrl(p)}" onerror="this.style.display='none';">
-              <span>${p}</span>
+            <button class="player-segment-btn ${activePlayer === p ? "active" : ""}" data-player="${escapePlayerHtml(p)}" onclick="window.setAchPlayerFilter(this.dataset.player)">
+              <img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" onerror="this.style.display='none';">
+              <span>${escapePlayerHtml(p)}</span>
             </button>
           `,
             )
