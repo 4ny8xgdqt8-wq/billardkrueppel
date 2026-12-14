@@ -635,19 +635,26 @@ import("./firebase-service.js")
     console.error("Firebase konnte nicht geladen werden:", err);
     window.offlineState?.error();
     // Erneut versuchen, ohne laufende Eingaben durch einen Reload zu verwerfen.
+    let retryingFirebaseImport = false;
     const retryFirebaseImport = async () => {
+      if (retryingFirebaseImport) return;
+      retryingFirebaseImport = true;
       try {
         const { initFirebaseService } = await import(`./firebase-service.js?retry=${Date.now()}`);
         window.removeEventListener("online", retryFirebaseImport);
+        window.removeEventListener("firebase-connection-restored", retryFirebaseImport);
         window.offlineState?.retry();
         initFirebaseService();
       } catch (retryError) {
         console.error("Firebase konnte weiterhin nicht geladen werden:", retryError);
         window.offlineState?.error();
         window.openErrorModal?.("Die Verbindung konnte nicht wiederhergestellt werden. Bitte sichere deine Eingaben und lade die Seite anschließend neu.");
+      } finally {
+        retryingFirebaseImport = false;
       }
     };
     window.addEventListener("online", retryFirebaseImport);
+    window.addEventListener("firebase-connection-restored", retryFirebaseImport);
     window.doSave = () => window.offlineState?.canWrite();
     window.doDeleteMatch = () => window.offlineState?.canWrite();
     window.syncDailyAchievementsWithHistory = () => window.offlineState?.canWrite();

@@ -61,7 +61,7 @@ function sameData(a, b) {
 }
 window.changeStoredMatch = async (mode, index, expected, replacement) => {
   const ref = doc(db, "billard_data", mode === "dt" ? "stats_DT" : "stats");
-  await runTransaction(db, async (tx) => {
+  const result = await runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
     const matches = snap.exists() ? snap.data().matches || [] : [];
     if (!expected || !sameData(matches[index], expected)) {
@@ -71,7 +71,17 @@ window.changeStoredMatch = async (mode, index, expected, replacement) => {
     if (replacement === null) next.splice(index, 1);
     else next[index] = replacement;
     tx.set(ref, { matches: next });
+    return { previous: matches, next };
   });
+  if (window.currentAppMode === mode && sameData(window.stats, result.previous)) {
+    window.stats = result.next;
+    try {
+      window.recalculateAndRender?.();
+      window.updateAllViews?.();
+    } catch (err) {
+      console.error("Fehler beim Aktualisieren der Anzeige:", err);
+    }
+  }
 };
 
 window.addEventListener("online", () => {
@@ -212,6 +222,8 @@ window.switchAppMode = async function (newMode) {
   window.stats = [];
   window.spieler = [];
   window.dailyAchivs = { days: {} };
+  window.careerStats = null;
+  window.careerStatsBeforeToday = null;
   window.flags = { stats: false, spieler: false };
 
   // Loader reaktivieren
@@ -445,15 +457,14 @@ window.doSave = async () => {
       if (Object.keys(dayResults).length) {
         tx.set(dailyRef, { ...daily, days: { ...(daily.days || {}), [isoDay]: dayResults } });
       }
-      return updatedStats;
+      return { previous: statsSnap.exists() ? statsSnap.data().matches || [] : [], next: updatedStats };
     });
 
     saved = true;
     // Der Listener kann erst nach Abschluss des Speicherns eintreffen.
     // Einen bereits neueren Listener-Stand dabei nicht überschreiben.
-    const countSavedMatch = (matches) => matches.filter((match) => sameData(match, data)).length;
-    if (countSavedMatch(window.stats) < countSavedMatch(savedStats)) {
-      window.stats = savedStats;
+    if (sameData(window.stats, savedStats.previous)) {
+      window.stats = savedStats.next;
     }
     window.currentSessionDate = todayStr;
     const winnerName = data.w === 1 ? p1 : p2;
@@ -671,6 +682,9 @@ window.syncDailyAchievementsWithHistory = async function (
       }
       tx.set(dailyRef, { ...daily, days: newDailyDays });
     });
+    if (syncMode === window.currentAppMode && sameData(window.dailyAchivs, expectedDaily)) {
+      window.dailyAchivs = { ...expectedDaily, days: newDailyDays };
+    }
     if (window.openSuccessModal) window.openSuccessModal();
     if (window.recalculateAndRender) window.recalculateAndRender();
   } catch (err) {
