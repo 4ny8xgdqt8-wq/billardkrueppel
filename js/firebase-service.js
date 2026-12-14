@@ -80,6 +80,12 @@ window.addEventListener("online", () => {
   else if (signingIn) retrySignIn = true;
   else initFirebaseService();
 });
+window.addEventListener("firebase-connection-restored", () => {
+  window.offlineState?.retry();
+  if (firebaseReady) subscribeToCollections();
+  else if (signingIn) retrySignIn = true;
+  else initFirebaseService();
+});
 
 function subscribeToCollections() {
   if (statsUnsub) {

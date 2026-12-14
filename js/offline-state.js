@@ -5,7 +5,36 @@
   let failed = false;
   let cached = {};
   let confirmedValues = {};
+  let reachable = null;
+  let probeRunning = false;
+  let probeGeneration = 0;
   const key = () => `bk_offline_snapshot_${mode}`;
+
+  async function checkConnection() {
+    if (probeRunning || !navigator.onLine) return;
+    probeRunning = true;
+    const generation = probeGeneration;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    let available = false;
+    try {
+      await fetch("https://firestore.googleapis.com/", {
+        mode: "no-cors", cache: "no-store", signal: controller.signal,
+      });
+      available = true;
+    } catch (_) { /* Firebase ist nicht erreichbar. */ }
+    clearTimeout(timeout);
+    probeRunning = false;
+    if (generation !== probeGeneration) {
+      checkConnection();
+      return;
+    }
+    const wasOffline = reachable === false;
+    reachable = available;
+    if (!available) confirmed.clear();
+    render();
+    if (available && wasOffline) window.dispatchEvent(new Event("firebase-connection-restored"));
+  }
 
   function read() {
     try { return JSON.parse(localStorage.getItem(key()) || "{}"); }
@@ -17,15 +46,16 @@
     const dates = [cached.stats?.at, cached.spieler?.at].filter(Boolean);
     const last = dates.length === 2 ? Math.min(...dates) : null;
     let label;
-    if (!navigator.onLine) label = "Offline";
+    const offline = !navigator.onLine || reachable === false;
+    if (offline) label = "Offline";
     else if (failed) label = "Synchronisierung fehlgeschlagen";
-    else if (confirmed.has("stats") && confirmed.has("spieler") && confirmed.has("daily")) label = "Online · synchronisiert";
+    else if (reachable === true && confirmed.has("stats") && confirmed.has("spieler") && confirmed.has("daily")) label = "Online · synchronisiert";
     else label = "Verbindung wird synchronisiert";
-    if (last && (failed || !navigator.onLine || confirmed.size < 3)) {
+    if (last && (failed || offline || reachable !== true || confirmed.size < 3)) {
       label += " · Stand: " + new Date(last).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
-    } else if (!last && (failed || !navigator.onLine)) label += " · Keine gespeicherten Daten";
+    } else if (!last && (failed || offline)) label += " · Keine gespeicherten Daten";
     el.textContent = label;
-    el.dataset.state = !navigator.onLine ? "offline" : failed ? "error" : confirmed.size === 3 ? "online" : "syncing";
+    el.dataset.state = offline ? "offline" : failed ? "error" : reachable === true && confirmed.size === 3 ? "online" : "syncing";
   }
   function applyCache() {
     if (cached.stats && Array.isArray(cached.stats.value)) {
@@ -66,11 +96,14 @@
     },
     error() { failed = true; render(); },
     canWrite() {
-      if (navigator.onLine && !failed && confirmed.has("stats") && confirmed.has("spieler") && confirmed.has("daily")) return true;
+      if (navigator.onLine && reachable === true && !failed && confirmed.has("stats") && confirmed.has("spieler") && confirmed.has("daily")) return true;
       if (typeof window.openErrorModal === "function") window.openErrorModal("Änderungen sind erst möglich, wenn die Verbindung wiederhergestellt und die Liga synchronisiert ist.");
       return false;
     },
   };
-  window.addEventListener("offline", () => { confirmed.clear(); render(); });
-  window.addEventListener("online", () => { confirmed.clear(); render(); });
+  window.addEventListener("offline", () => { probeGeneration++; reachable = false; confirmed.clear(); render(); });
+  window.addEventListener("online", () => { confirmed.clear(); render(); checkConnection(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkConnection(); });
+  setInterval(checkConnection, 15000);
+  checkConnection();
 })();
