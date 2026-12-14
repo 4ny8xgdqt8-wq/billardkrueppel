@@ -413,7 +413,7 @@ window.doSave = async () => {
     const todayStr = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}`;
     const statsRef = doc(db, "billard_data", saveMode === "dt" ? "stats_DT" : "stats");
     const dailyRef = doc(db, "billard_data", saveMode === "dt" ? "daily_achivs_DT" : "daily_achivs");
-    await runTransaction(db, async (tx) => {
+    const savedStats = await runTransaction(db, async (tx) => {
       const statsSnap = await tx.get(statsRef);
       const dailySnap = await tx.get(dailyRef);
       const updatedStats = [...(statsSnap.exists() ? statsSnap.data().matches || [] : []), data];
@@ -439,9 +439,16 @@ window.doSave = async () => {
       if (Object.keys(dayResults).length) {
         tx.set(dailyRef, { ...daily, days: { ...(daily.days || {}), [isoDay]: dayResults } });
       }
+      return updatedStats;
     });
 
     saved = true;
+    // Der Listener kann erst nach Abschluss des Speicherns eintreffen.
+    // Einen bereits neueren Listener-Stand dabei nicht überschreiben.
+    const countSavedMatch = (matches) => matches.filter((match) => sameData(match, data)).length;
+    if (countSavedMatch(window.stats) < countSavedMatch(savedStats)) {
+      window.stats = savedStats;
+    }
     window.currentSessionDate = todayStr;
     const winnerName = data.w === 1 ? p1 : p2;
     const loserName = data.w === 1 ? p2 : p1;
