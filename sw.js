@@ -1,4 +1,4 @@
-const CACHE_NAME = "billard-20261214.03";
+const CACHE_NAME = "billard-20261214.04";
 const ASSETS = [
   "./",
   "index.html",
@@ -41,7 +41,6 @@ self.addEventListener("install", (event) => {
       await Promise.allSettled(FIREBASE_SDK.map((url) => cache.add(url)));
     }),
   );
-  self.skipWaiting();
 });
 
 // Aktivierung: Alte Caches löschen
@@ -55,8 +54,7 @@ self.addEventListener("activate", (event) => {
             .filter((key) => key !== CACHE_NAME)
             .map((key) => caches.delete(key)),
         );
-      })
-      .then(() => self.clients.claim()),
+      }),
   );
 });
 

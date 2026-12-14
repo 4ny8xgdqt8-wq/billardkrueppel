@@ -784,17 +784,18 @@ window.openTeamModal = () => {
       ? activePool
       : currentlySelectedPlayers;
 
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const container = document.getElementById("teamPlayerList");
   container.innerHTML = (window.spieler || [])
     .map((p) => {
       const isSelected = preSelected.includes(String(p).trim());
       return `
                     <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding:16px; background:${isSelected ? "rgba(52,199,89,0.12)" : "rgba(255,255,255,0.03)"}; border-radius:18px; cursor: pointer; border: 1px solid ${isSelected ? "#34c759" : "rgba(255,255,255,0.1)"}; transition: all 0.2s ease;">
-                        <input type="checkbox" value="${p}" class="team-p-check" style="display:none;" onchange="this.parentElement.style.background=this.checked?'rgba(52,199,89,0.12)':'rgba(255,255,255,0.03)'; this.parentElement.style.borderColor=this.checked?'#34c759':'rgba(255,255,255,0.1)'; this.parentElement.querySelector('.check-mark').style.opacity=this.checked?'1':'0.1';" ${isSelected ? "checked" : ""}>
+                        <input type="checkbox" value="${escapeHtml(p)}" class="team-p-check" style="display:none;" onchange="this.parentElement.style.background=this.checked?'rgba(52,199,89,0.12)':'rgba(255,255,255,0.03)'; this.parentElement.style.borderColor=this.checked?'#34c759':'rgba(255,255,255,0.1)'; this.parentElement.querySelector('.check-mark').style.opacity=this.checked?'1':'0.1';" ${isSelected ? "checked" : ""}>
                         <div style="display:flex; align-items:center; gap:12px;">
-                            <img loading="lazy" src="${window.getAvatarUrl ? window.getAvatarUrl(p) : `avatars/${p}.webp`}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'" style="width:32px; height:32px; border-radius:50%; object-fit:cover; border: 1px solid rgba(255,255,255,0.1);">
+                            <img loading="lazy" src="${escapeHtml(window.getAvatarUrl ? window.getAvatarUrl(p) : `avatars/${p}.webp`)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'" style="width:32px; height:32px; border-radius:50%; object-fit:cover; border: 1px solid rgba(255,255,255,0.1);">
                             <div style="display:none; width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.1); align-items:center; justify-content:center; font-size:18px; border:1px solid rgba(255,255,255,0.1);">👤</div>
-                            <span style="font-size:16px; font-weight:800; color: #fff;">${p}</span>
+                            <span style="font-size:16px; font-weight:800; color: #fff;">${escapeHtml(p)}</span>
                         </div>
                         <span class="check-mark" style="font-size:20px; color:#34c759; opacity:${isSelected ? "1" : "0.1"}; transition: opacity 0.2s;">✓</span>
                     </label>
@@ -2441,9 +2442,11 @@ window.saveEditedMatch = async () => {
   };
 
   window.matchWriteInProgress = true;
+  let saved = false;
   try {
     if (typeof window.changeStoredMatch !== "function") throw new Error("Die Verbindung ist nicht bereit.");
     await window.changeStoredMatch(target.mode, target.index, target.match, updatedMatch);
+    saved = true;
 
     if (typeof window.recalculateAndRender === "function") {
       window.recalculateAndRender();
@@ -2459,7 +2462,7 @@ window.saveEditedMatch = async () => {
     console.error("Error saving edited match:", err);
     if (window.openErrorModal) {
       window.openErrorModal(
-        "Fehler beim Aktualisieren des Matches:\n" + err.message,
+        saved ? "Das Match wurde gespeichert, aber die Anzeige konnte nicht vollständig aktualisiert werden. Bitte die Seite neu laden." : "Fehler beim Aktualisieren des Matches:\n" + err.message,
       );
     }
   } finally {

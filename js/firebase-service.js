@@ -61,8 +61,13 @@ function sameData(a, b) {
 }
 window.changeStoredMatch = async (mode, index, expected, replacement) => {
   const ref = doc(db, "billard_data", mode === "dt" ? "stats_DT" : "stats");
+  const dailyRef = doc(db, "billard_data", mode === "dt" ? "daily_achivs_DT" : "daily_achivs");
+  if (typeof window.processData !== "function" || !window.dailyFamePool || !window.dailyShamePool) {
+    throw new Error("Die Statistik wird noch geladen. Bitte erneut versuchen.");
+  }
   const result = await runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
+    const dailySnap = await tx.get(dailyRef);
     const matches = snap.exists() ? snap.data().matches || [] : [];
     if (!expected || !sameData(matches[index], expected)) {
       throw new Error("Das Spiel wurde zwischenzeitlich geändert. Bitte die Liste aktualisieren und erneut versuchen.");
@@ -70,9 +75,33 @@ window.changeStoredMatch = async (mode, index, expected, replacement) => {
     const next = matches.slice();
     if (replacement === null) next.splice(index, 1);
     else next[index] = replacement;
+    const daily = dailySnap.exists() ? dailySnap.data() : { days: {} };
+    const days = { ...(daily.days || {}) };
+    const dateParts = String(expected.d || "").match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    if (!dateParts) throw new Error("Das Spieldatum ist ungültig. Die Tageserfolge können nicht aktualisiert werden.");
+    const dateStr = `${dateParts[1].padStart(2, "0")}.${dateParts[2].padStart(2, "0")}.${dateParts[3]}`;
+    const dateKey = `${dateParts[3]}-${dateParts[2].padStart(2, "0")}-${dateParts[1].padStart(2, "0")}`;
+    const dayMatches = next.filter((match) => {
+      const parts = String(match?.d || "").match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+      return parts && Number(parts[1]) === Number(dateParts[1]) && Number(parts[2]) === Number(dateParts[2]) && parts[3] === dateParts[3];
+    });
+    const achievements = {};
+    for (let i = 0; i < dayMatches.length; i++) {
+      const data = window.processData(dayMatches.slice(0, i + 1), dateStr);
+      for (const [player, stats] of Object.entries(data.pData)) {
+        const earned = [...window.dailyFamePool, ...window.dailyShamePool]
+          .filter((achievement) => achievement.cond(stats)).map((achievement) => achievement.t);
+        if (earned.length) achievements[player] = [...new Set([...(achievements[player] || []), ...earned])];
+      }
+    }
+    if (Object.keys(achievements).length) days[dateKey] = achievements;
+    else delete days[dateKey];
+    const nextDaily = { ...daily, days };
     tx.set(ref, { matches: next });
-    return { previous: matches, next };
+    tx.set(dailyRef, nextDaily);
+    return { previous: matches, next, daily, nextDaily };
   });
+  if (window.currentAppMode === mode && sameData(window.dailyAchivs, result.daily)) window.dailyAchivs = result.nextDaily;
   if (window.currentAppMode === mode && sameData(window.stats, result.previous)) {
     window.stats = result.next;
     try {
