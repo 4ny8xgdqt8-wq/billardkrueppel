@@ -10,6 +10,7 @@ window.matchStartTime = null;
 window.matchDurationInMinutes = 0;
 window.highlightedElements = [];
 window.matchToDeleteIndex = -1;
+const escapeMatchHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
 window.updateAvatarPreviews = () => {
   const ids = ["p1", "p2", "t1p1", "t1p2", "t2p1", "t2p2", "breakPlayer"];
@@ -42,7 +43,7 @@ window.updateAvatarPreviews = () => {
             : "";
 
         return `<div class="avatar-frame ${streakClass}" style="position:relative; width:${size}px; height:${size}px; min-width:${size}px;">
-                        <img loading="lazy" src="${src}" onerror="this.style.display='none'" style="width:${size}px; height:${size}px; border-radius:10px; object-fit:cover;">
+                        <img loading="lazy" src="${escapeMatchHtml(src)}" onerror="this.style.display='none'" style="width:${size}px; height:${size}px; border-radius:10px; object-fit:cover;">
                       </div>`;
       })
       .join("");
@@ -1516,7 +1517,7 @@ window.calcBreak = () => {
     el.innerHTML = names
       .map(
         (n) => `
-      <img src="${getAvSrc(n)}" class="dice-avatar" style="width:${size}px; height:${size}px;" onerror="this.style.display='none'" alt="${n}" />
+      <img src="${escapeMatchHtml(getAvSrc(n))}" class="dice-avatar" style="width:${size}px; height:${size}px;" onerror="this.style.display='none'" alt="${escapeMatchHtml(n)}" />
     `,
       )
       .join("");
@@ -1530,87 +1531,32 @@ window.calcBreak = () => {
   if (nameEl1) nameEl1.textContent = p1Name;
   if (nameEl2) nameEl2.textContent = p2Name;
 
-  const faceName1 = document.getElementById("chalkFaceName1");
-  const faceName2 = document.getElementById("chalkFaceName2");
-  if (faceName1) faceName1.textContent = p1Name;
-  if (faceName2) faceName2.textContent = p2Name;
-
   const overlay = document.getElementById("diceDuelOverlay");
-  const banner = document.getElementById("duelResultBanner");
-  const subtitle = document.getElementById("duelSubtitle");
-  const f1 = document.getElementById("fighter1");
-  const f2 = document.getElementById("fighter2");
-  const chalkCube = document.getElementById("chalkCube");
-  const puff = document.getElementById("chalkPuff");
+  const diceThrow = document.getElementById("duelThrow");
+  const label = document.getElementById("duelResultLabel");
+  const winnerText = document.getElementById("duelWinnerText");
+  const accept = document.getElementById("duelAccept");
+  if (!overlay || !diceThrow || !label || !winnerText || !accept) return;
 
-  if (!overlay) return;
-
-  overlay.style.display = "flex";
-  if (banner) {
-    banner.style.opacity = "0";
-    banner.style.transform = "translateY(10px)";
-  }
-  if (subtitle) subtitle.textContent = "Kreide wirbelt über das Tuch...";
-  if (f1) f1.classList.remove("winner");
-  if (f2) f2.classList.remove("winner");
-
-  // Reset cube rotation
-  if (chalkCube) {
-    chalkCube.style.transition = "none";
-    chalkCube.style.transform = "rotateX(0deg) rotateY(0deg)";
-    void chalkCube.offsetWidth; // Trigger reflow
-    chalkCube.classList.add("rolling");
-  }
-
-  // Kryptografisch fairer 50:50 Münzwurf
+  duelLastWinner = "";
   const cryptoBuf = new Uint32Array(1);
   window.crypto.getRandomValues(cryptoBuf);
-  const p1Wins = cryptoBuf[0] % 2 === 0;
-
-  // 3D-Schrägwinkel auf dem Tisch (rotateX -18deg), damit der Würfel perfekt räumlich steht!
-  // Front (P1): 22deg + 720deg (2 volle Umdrehungen) = 742deg
-  // Back (P2): 202deg + 720deg = 922deg
-  const targetY = p1Wins ? 742 : 922;
-
-  requestAnimationFrame(() => {
-    if (chalkCube) {
-      chalkCube.style.transition =
-        "transform 1.25s cubic-bezier(0.15, 0.9, 0.25, 1.15)";
-      chalkCube.style.transform = `rotateX(-18deg) rotateY(${targetY}deg)`;
-    }
-  });
-
+  const winner = cryptoBuf[0] % 2 === 0 ? p1Name : p2Name;
+  overlay.style.display = "flex";
+  label.textContent = "Der Würfel rollt";
+  winnerText.textContent = "Viel Glück!";
+  accept.disabled = true;
+  diceThrow.classList.remove("rolling");
+  void diceThrow.offsetWidth;
+  diceThrow.classList.add("rolling");
+  const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1850;
   setTimeout(() => {
-    if (chalkCube) chalkCube.classList.remove("rolling");
-
-    // Kreidestaub-Wölkchen beim Aufprall
-    if (puff) {
-      puff.classList.remove("active");
-      void puff.offsetWidth;
-      puff.classList.add("active");
-    }
-
-    const winner = p1Wins ? p1Name : p2Name;
     duelLastWinner = winner;
-
-    if (p1Wins) {
-      if (f1) f1.classList.add("winner");
-    } else {
-      if (f2) f2.classList.add("winner");
-    }
-
-    if (subtitle)
-      subtitle.textContent = `Die Kreide entscheidet: ${winner} oben!`;
-    const winTextEl = document.getElementById("duelWinnerText");
-    if (winTextEl)
-      winTextEl.textContent = `👑 ${winner} sichert sich den Anstoß!`;
-
-    if (banner) {
-      banner.style.opacity = "1";
-      banner.style.transform = "translateY(0)";
-    }
-
-  }, 1250);
+    label.textContent = "Der Anstoß geht an";
+    winnerText.textContent = winner;
+    accept.disabled = false;
+    accept.focus();
+  }, duration);
 };
 
 window.closeDuelOverlay = () => {
@@ -1863,9 +1809,9 @@ window.openConfirmationModal = () => {
   const summaryEl = document.getElementById("confirmation-summary");
   summaryEl.innerHTML = `
                 <ul>
-                    <li><span>Gewinner</span> <b style="color:#34c759;">${winnerName}</b></li>
-                    <li><span>Verlierer</span> <b style="color:#ff3b30;">${loserName}</b></li>
-                    <li><span>Anstoß</span> <b style="color:var(--accent);">${breakPlayer}</b></li>
+                    <li><span>Gewinner</span> <b style="color:#34c759;">${escapeMatchHtml(winnerName)}</b></li>
+                    <li><span>Verlierer</span> <b style="color:#ff3b30;">${escapeMatchHtml(loserName)}</b></li>
+                    <li><span>Anstoß</span> <b style="color:var(--accent);">${escapeMatchHtml(breakPlayer)}</b></li>
                     <li><span>Sieg-Art</span> <b>${winType}</b></li>
                     <li><span>Restkugeln</span> <b>${leftover}</b></li>
                 </ul>

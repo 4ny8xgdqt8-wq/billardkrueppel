@@ -2890,136 +2890,20 @@
       </div>
     </div>
 
-    <!-- 3D-Duell-Würfel Overlay (v23.0) -->
-    <div id="diceDuelOverlay">
-      <div style="text-align: center; margin-bottom: 10px">
-        <div
-          style="
-            color: var(--accent);
-            font-size: 16px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-          "
-        >
-          ⚔️ Anstoß-Duell
+    <!-- Anstoß-Duell -->
+    <div id="diceDuelOverlay" role="dialog" aria-modal="true" aria-labelledby="duelTitle">
+      <div class="duel-card">
+        <div class="duel-eyebrow">Anstoß auslosen</div>
+        <h2 id="duelTitle">Das Anstoß-Duell</h2>
+        <p id="duelSubtitle">Ein Wurf entscheidet, wer das Match eröffnet.</p>
+        <div class="duel-players">
+          <div class="duel-player" id="fighter1"><div id="duelAvatarWrap1" class="duel-avatars"></div><strong id="duelName1"></strong><small>Spieler 1</small></div>
+          <span class="duel-versus">VS</span>
+          <div class="duel-player" id="fighter2"><div id="duelAvatarWrap2" class="duel-avatars"></div><strong id="duelName2"></strong><small>Spieler 2</small></div>
         </div>
-        <div
-          id="duelSubtitle"
-          style="
-            color: #8e8e93;
-            font-size: 12px;
-            font-weight: 700;
-            margin-top: 4px;
-          "
-        >
-          Würfel rollen auf dem Tisch...
-        </div>
-      </div>
-
-      <!-- Duell Arena mit TAOM-Kreidewürfel & Billardtisch-Sockel -->
-      <div class="chalk-stage">
-        <div class="chalk-fighters-bar">
-          <div class="chalk-fighter-col" id="fighter1">
-            <div id="duelAvatarWrap1" class="chalk-avatar-wrap">
-              <img
-                src="avatars/Thorsten.webp"
-                id="duelAvatar1"
-                class="dice-avatar"
-                alt="Fighter 1"
-                onerror="this.style.display = 'none'"
-              />
-            </div>
-            <div class="dice-name" id="duelName1">Spieler 1</div>
-          </div>
-          <div class="chalk-vs-badge">VS</div>
-          <div class="chalk-fighter-col" id="fighter2">
-            <div id="duelAvatarWrap2" class="chalk-avatar-wrap">
-              <img
-                src="avatars/Daniel.webp"
-                id="duelAvatar2"
-                class="dice-avatar"
-                alt="Fighter 2"
-                onerror="this.style.display = 'none'"
-              />
-            </div>
-            <div class="dice-name" id="duelName2">Spieler 2</div>
-          </div>
-        </div>
-
-        <div class="felt-table"></div>
-        <div class="chalk-puff" id="chalkPuff"></div>
-
-        <div class="chalk-cube-wrap-3d">
-          <div class="chalk-cube" id="chalkCube">
-            <div class="chalk-face cface-p1 cf-front">
-              <div class="chalk-brand">TAOM</div>
-              <div class="chalk-dent">👑</div>
-              <div class="cface-name" id="chalkFaceName1">Spieler 1</div>
-            </div>
-            <div class="chalk-face cface-p2 cf-back">
-              <div class="chalk-brand">TAOM</div>
-              <div class="chalk-dent">⚡</div>
-              <div class="cface-name" id="chalkFaceName2">Spieler 2</div>
-            </div>
-            <div class="chalk-face cface-side cf-right">
-              <div
-                style="font-size: 10px; font-weight: 900; letter-spacing: 1.5px"
-              >
-                TAOM
-              </div>
-              <div style="font-size: 20px; margin: 4px 0">🎱</div>
-              <div style="font-size: 8px; opacity: 0.7">PYRO</div>
-            </div>
-            <div class="chalk-face cface-side cf-left">
-              <div
-                style="font-size: 10px; font-weight: 900; letter-spacing: 1.5px"
-              >
-                TAOM
-              </div>
-              <div style="font-size: 20px; margin: 4px 0">🎱</div>
-              <div style="font-size: 8px; opacity: 0.7">PYRO</div>
-            </div>
-            <div class="chalk-face cface-top-felt cf-top">
-              <div class="chalk-dent">🟢</div>
-            </div>
-            <div class="chalk-face cface-top-felt cf-bottom">
-              <div class="chalk-dent">🟢</div>
-            </div>
-          </div>
-          <div class="chalk-shadow-3d"></div>
-        </div>
-      </div>
-
-      <!-- Sieger Banner -->
-      <div
-        id="duelResultBanner"
-        style="
-          opacity: 0;
-          transform: translateY(10px);
-          transition: all 0.4s ease;
-          text-align: center;
-          margin-top: 15px;
-        "
-      >
-        <div
-          id="duelWinnerText"
-          style="
-            font-size: 16px;
-            font-weight: 900;
-            color: #34c759;
-            margin-bottom: 15px;
-          "
-        >
-          👑 Spieler sichert sich den Anstoß!
-        </div>
-        <button
-          class="btn-save"
-          style="margin: 0 auto; max-width: 220px; font-size: 13px"
-          onclick="window.closeDuelOverlay()"
-        >
-          Anstoß übernehmen ✅
-        </button>
+        <div class="duel-table"><div class="duel-throw" id="duelThrow" aria-hidden="true"><div class="duel-die"><span class="duel-face"><i style="grid-area:2/2"></i></span><span class="duel-face"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="duel-face"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></span><span class="duel-face"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span><span class="duel-face"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></span><span class="duel-face"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></span></div></div></div>
+        <div class="duel-result" aria-live="polite"><small id="duelResultLabel">Der Würfel rollt</small><strong id="duelWinnerText">Viel Glück!</strong></div>
+        <button id="duelAccept" class="duel-accept" type="button" onclick="window.closeDuelOverlay()" disabled>Anstoß übernehmen</button>
       </div>
     </div>
 

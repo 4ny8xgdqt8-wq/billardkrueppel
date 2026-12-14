@@ -1259,7 +1259,7 @@ window.renderBillardStats = function (
             <div class="session-player-box cinematic-entry" style="animation-delay: ${idx * 0.08}s;">
               <div class="session-player-header" onclick="const content = this.nextElementSibling; const chevron = this.querySelector('.ach-chevron'); const isHidden = content.style.display === 'none'; content.style.display = isHidden ? 'flex' : 'none'; chevron.classList.toggle('expanded', isHidden); chevron.classList.toggle('collapsed', !isHidden);">
                 <div class="session-player-left">
-                  <img src="${safeGetAvatarUrl(p)}" class="session-player-avatar ${currentAchs.length > 0 ? "gold" : ""}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'">
+                  <img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="session-player-avatar ${currentAchs.length > 0 ? "gold" : ""}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'">
                   <div style="display:none; width:32px; height:32px; border-radius:50%; background:#1e293b; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">👤</div>
                   <div>
                     <div class="session-player-name">${escapePlayerHtml(p)}</div>
@@ -1282,7 +1282,7 @@ window.renderBillardStats = function (
               <div class="ach-vip-head">
                 <div class="ach-vip-profile">
                   <div class="ach-vip-avatar-wrap">
-                    <img src="${safeGetAvatarUrl(p)}" class="ach-vip-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'">
+                    <img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="ach-vip-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'">
                     <div style="display:none; width:52px; height:52px; border-radius:16px; background:rgba(255,255,255,0.1); align-items:center; justify-content:center; font-size:24px; border:1px solid rgba(255,255,255,0.1);">👤</div>
                     <span class="ach-vip-lvl-badge">${currentLvl.icon}</span>
                   </div>
@@ -1358,7 +1358,7 @@ window.renderBillardStats = function (
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                   <div style="display:flex; align-items:center; gap:12px;">
                     <div class="ach-vip-avatar-wrap">
-                      <img src="${safeGetAvatarUrl(p)}" class="ach-vip-avatar" style="width:44px; height:44px; border-radius:14px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'">
+                      <img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="ach-vip-avatar" style="width:44px; height:44px; border-radius:14px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'">
                       <div style="display:none; width:44px; height:44px; border-radius:14px; background:rgba(255,255,255,0.1); align-items:center; justify-content:center; font-size:20px; border:1px solid rgba(255,255,255,0.1);">👤</div>
                       <span class="ach-vip-lvl-badge" style="font-size:1rem;">${currentLvl.icon}</span>
                     </div>
@@ -1665,12 +1665,12 @@ window.renderBillardStats = function (
                   <div style="display:flex; align-items:center; gap:12px;">
                     <div class="ach-chevron ${isInitiallyOpen ? "expanded" : "collapsed"}"></div>
                     <div class="avatar-stack-wrap">
-                      <img src="${safeGetAvatarUrl(team.p1)}" class="avatar-stack-item" style="border:2px solid ${team.synergyBorder};" onerror="this.style.display='none'">
-                      <img src="${safeGetAvatarUrl(team.p2)}" class="avatar-stack-item" style="border:2px solid ${team.synergyBorder};" onerror="this.style.display='none'">
+                      <img src="${escapePlayerHtml(safeGetAvatarUrl(team.p1))}" class="avatar-stack-item" style="border:2px solid ${team.synergyBorder};" onerror="this.style.display='none'">
+                      <img src="${escapePlayerHtml(safeGetAvatarUrl(team.p2))}" class="avatar-stack-item" style="border:2px solid ${team.synergyBorder};" onerror="this.style.display='none'">
                     </div>
                     <div>
                       <div class="ach-vip-name" style="font-size:1.1rem; display:flex; align-items:center; gap:6px;">
-                        ${team.tKey}
+                        ${escapePlayerHtml(team.tKey)}
                       </div>
                       <div style="display:flex; align-items:center; gap:6px; margin-top:2px;">
                         <span class="synergy-pill ${team.synergyClass}">${team.synergyBadge}</span>
@@ -1840,7 +1840,7 @@ window.renderBillardStats = function (
             .map((n, pIdx) => {
               const src = safeGetAvatarUrl(n);
               const margin = pIdx === names.length - 1 ? "0" : "-10px";
-              return `<img src="${src}" class="match-avatar-chip" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'" style="width:${size}px; height:${size}px; margin-right:${margin}; position:relative; z-index:${names.length - pIdx};">
+              return `<img src="${escapePlayerHtml(src)}" class="match-avatar-chip" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'" style="width:${size}px; height:${size}px; margin-right:${margin}; position:relative; z-index:${names.length - pIdx};">
                       <div class="match-avatar-chip" style="display:none; width:${size}px; height:${size}px; background:#1e293b; align-items:center; justify-content:center; font-size:${Math.round(size * 0.55)}px; margin-right:${margin}; position:relative; z-index:${names.length - pIdx};">👤</div>`;
             })
             .join("");
@@ -1908,14 +1908,14 @@ window.renderBillardStats = function (
                     <div class="match-team ${isWin1 ? "winner" : "loser"}">
                         <div style="display:flex; flex-shrink:0;">${getAv(g.p1, isWin1, 32)}</div>
                         <div style="min-width:0; overflow:hidden;">
-                            <div class="match-player-name">${g.p1} ${isWin1 ? "👑" : ""}</div>
+                            <div class="match-player-name">${escapePlayerHtml(g.p1)} ${isWin1 ? "👑" : ""}</div>
                             <div class="match-team-sub">${sub1Parts.join(" <span>•</span> ")}</div>
                         </div>
                     </div>
                     <div class="match-vs-badge">VS</div>
                     <div class="match-team right ${isWin2 ? "winner" : "loser"}">
                         <div style="min-width:0; overflow:hidden;">
-                            <div class="match-player-name">${isWin2 ? "👑 " : ""}${g.p2}</div>
+                            <div class="match-player-name">${isWin2 ? "👑 " : ""}${escapePlayerHtml(g.p2)}</div>
                             <div class="match-team-sub">${sub2Parts.join(" <span>•</span> ")}</div>
                         </div>
                         <div style="display:flex; flex-shrink:0;">${getAv(g.p2, isWin2, 32)}</div>
@@ -1923,7 +1923,7 @@ window.renderBillardStats = function (
                 </div>
                 <div class="match-card-footer">
                     <div class="match-winner-callout">
-                        <span>🏆 Sieger: ${winnerName}${calloutReason}</span>
+                        <span>🏆 Sieger: ${escapePlayerHtml(winnerName)}${calloutReason}</span>
                     </div>
                     <div class="match-elo-pill">${delta > 0 ? "+" : ""}${delta} ELO</div>
                 </div>
@@ -2083,7 +2083,7 @@ window.renderBillardStats = function (
           return players
             .map(
               (p) =>
-                `<img src="${safeGetAvatarUrl(p)}" onerror="this.style.display='none';">`,
+                `<img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" onerror="this.style.display='none';">`,
             )
             .join("");
         };
@@ -2111,7 +2111,7 @@ window.renderBillardStats = function (
               <div class="podium-actor">
                 <div class="podium-medal-badge">🥈</div>
                 <div class="podium-avatar-wrap">${getAvatarPodiumHtml(places[2].players)}</div>
-                <div class="podium-name">${places[2].players.join(" / ")}</div>
+                <div class="podium-name">${escapePlayerHtml(places[2].players.join(" / "))}</div>
                 ${getPodiumStatsSubHtml(places[2])}
               </div>
               <div class="podium-pedestal pedestal-2">
@@ -2125,7 +2125,7 @@ window.renderBillardStats = function (
               <div class="podium-actor">
                 <div class="podium-crown-badge">👑</div>
                 <div class="podium-avatar-wrap">${getAvatarPodiumHtml(places[1].players)}</div>
-                <div class="podium-name">${places[1].players.join(" / ")}</div>
+                <div class="podium-name">${escapePlayerHtml(places[1].players.join(" / "))}</div>
                 ${getPodiumStatsSubHtml(places[1])}
               </div>
               <div class="podium-pedestal pedestal-1">
@@ -2139,7 +2139,7 @@ window.renderBillardStats = function (
               <div class="podium-actor">
                 <div class="podium-medal-badge">🥉</div>
                 <div class="podium-avatar-wrap">${getAvatarPodiumHtml(places[3].players)}</div>
-                <div class="podium-name">${places[3].players.join(" / ")}</div>
+                <div class="podium-name">${escapePlayerHtml(places[3].players.join(" / "))}</div>
                 ${getPodiumStatsSubHtml(places[3])}
               </div>
               <div class="podium-pedestal pedestal-3">
@@ -2235,11 +2235,11 @@ window.renderBillardStats = function (
                   <div style="display: flex; align-items: center; gap: 12px;">
                     <div class="v1-avatar-stack">
                       <span class="v1-crown">👑</span>
-                      <img src="${safeGetAvatarUrl(pNames[0])}" class="v1-avatar" onerror="this.src='logo.png'" alt="${pNames[0]}">
-                      <img src="${safeGetAvatarUrl(pNames[1])}" class="v1-avatar v1-avatar-2" onerror="this.src='logo.png'" alt="${pNames[1]}">
+                      <img src="${escapePlayerHtml(safeGetAvatarUrl(pNames[0]))}" class="v1-avatar" onerror="this.src='logo.png'" alt="${escapePlayerHtml(pNames[0])}">
+                      <img src="${escapePlayerHtml(safeGetAvatarUrl(pNames[1]))}" class="v1-avatar v1-avatar-2" onerror="this.src='logo.png'" alt="${escapePlayerHtml(pNames[1])}">
                     </div>
                     <div>
-                      <div class="v1-names">${pNames.join(" & ")}</div>
+                      <div class="v1-names">${escapePlayerHtml(pNames.join(" & "))}</div>
                       <span class="v1-synergy-pill">${synergyText}</span>
                     </div>
                   </div>
@@ -2515,23 +2515,23 @@ window.renderBillardStats = function (
       if (tops.length === 1) {
         const p = tops[0].p;
         holderHtml = `
-          <img src="${safeGetAvatarUrl(p)}" class="stat-card-avatar" alt="${p}" onerror="this.src='logo.png'">
-          <span class="stat-card-player-label">${p}</span>
+          <img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="stat-card-avatar" alt="${escapePlayerHtml(p)}" onerror="this.src='logo.png'">
+          <span class="stat-card-player-label">${escapePlayerHtml(p)}</span>
         `;
       } else if (tops.length === 2) {
         holderHtml = `
           <div class="stat-avatar-stack">
-            <img src="${safeGetAvatarUrl(tops[0].p)}" alt="${tops[0].p}" onerror="this.src='logo.png'">
-            <img src="${safeGetAvatarUrl(tops[1].p)}" alt="${tops[1].p}" onerror="this.src='logo.png'">
+            <img src="${escapePlayerHtml(safeGetAvatarUrl(tops[0].p))}" alt="${escapePlayerHtml(tops[0].p)}" onerror="this.src='logo.png'">
+            <img src="${escapePlayerHtml(safeGetAvatarUrl(tops[1].p))}" alt="${escapePlayerHtml(tops[1].p)}" onerror="this.src='logo.png'">
           </div>
-          <span class="stat-card-player-label">${tops[0].p} & ${tops[1].p}</span>
+          <span class="stat-card-player-label">${escapePlayerHtml(tops[0].p)} & ${escapePlayerHtml(tops[1].p)}</span>
         `;
       } else {
         const stack = tops
           .slice(0, 3)
           .map(
             (t) =>
-              `<img src="${safeGetAvatarUrl(t.p)}" alt="${t.p}" onerror="this.src='logo.png'">`,
+              `<img src="${escapePlayerHtml(safeGetAvatarUrl(t.p))}" alt="${escapePlayerHtml(t.p)}" onerror="this.src='logo.png'">`,
           )
           .join("");
         holderHtml = `
@@ -2721,16 +2721,16 @@ window.renderBillardStats = function (
         const players = key.split(" -> ");
         if (players.length === 2) {
           vampireHolder.innerHTML = `
-            <img src="${safeGetAvatarUrl(players[0])}" class="stat-card-avatar" alt="${players[0]}" onerror="this.src='logo.png'">
-            <span style="font-weight:900; color:#fff; font-size:0.9rem;">${players[0]}</span>
+            <img src="${escapePlayerHtml(safeGetAvatarUrl(players[0]))}" class="stat-card-avatar" alt="${escapePlayerHtml(players[0])}" onerror="this.src='logo.png'">
+            <span style="font-weight:900; color:#fff; font-size:0.9rem;">${escapePlayerHtml(players[0])}</span>
             <span style="color:var(--accent); font-size:0.8rem;">⚔️</span>
-            <img src="${safeGetAvatarUrl(players[1])}" class="stat-card-avatar" alt="${players[1]}" onerror="this.src='logo.png'">
-            <span style="font-weight:700; color:#94a3b8; font-size:0.9rem;">${players[1]}</span>
+            <img src="${escapePlayerHtml(safeGetAvatarUrl(players[1]))}" class="stat-card-avatar" alt="${escapePlayerHtml(players[1])}" onerror="this.src='logo.png'">
+            <span style="font-weight:700; color:#94a3b8; font-size:0.9rem;">${escapePlayerHtml(players[1])}</span>
           `;
           if (vampireVal)
             vampireVal.innerHTML = `<div class="stat-hero-pill pill-green">+${val} <span class="unit">Pkt.</span></div>`;
         } else {
-          vampireHolder.innerHTML = `<span class="stat-card-player-label">${key}</span>`;
+          vampireHolder.innerHTML = `<span class="stat-card-player-label">${escapePlayerHtml(key)}</span>`;
           if (vampireVal)
             vampireVal.innerHTML = `<div class="stat-hero-pill pill-green">+${val} <span class="unit">Pkt.</span></div>`;
         }
@@ -2754,7 +2754,7 @@ window.renderBillardStats = function (
         const p = topToday[0][0];
         const g = Math.round(topToday[0][1]);
         sessionRecVal = `+${g} ELO`;
-        sessionRecHolderHtml = `<img src="${safeGetAvatarUrl(p)}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${p}</span>`;
+        sessionRecHolderHtml = `<img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${escapePlayerHtml(p)}</span>`;
       }
     } else {
       const allSessionGains = res.aggregates?.sessionEloGains || {};
@@ -2772,7 +2772,7 @@ window.renderBillardStats = function (
         const dParts = recEntry.d.split("-");
         const formattedDate = `${dParts[2]}.${dParts[1]}.`;
         sessionRecVal = `+${Math.round(recEntry.v)} ELO`;
-        sessionRecHolderHtml = `<img src="${safeGetAvatarUrl(recEntry.p)}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${recEntry.p} (${formattedDate})</span>`;
+        sessionRecHolderHtml = `<img src="${escapePlayerHtml(safeGetAvatarUrl(recEntry.p))}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${escapePlayerHtml(recEntry.p)} (${formattedDate})</span>`;
       }
     }
     if (byId("stat-session-record"))
@@ -2788,7 +2788,7 @@ window.renderBillardStats = function (
     if (streakHolder && res.maxStreakHolder) {
       const holder = streakHolder.querySelector(".rec-holder");
       if (holder) {
-        holder.innerHTML = `<img src="${safeGetAvatarUrl(res.maxStreakHolder)}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${res.maxStreakHolder}</span>`;
+        holder.innerHTML = `<img src="${escapePlayerHtml(safeGetAvatarUrl(res.maxStreakHolder))}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${escapePlayerHtml(res.maxStreakHolder)}</span>`;
       }
     }
 
@@ -2833,7 +2833,7 @@ window.renderBillardStats = function (
           fastHolder.innerHTML = fastestWinPlayers
             .map(
               (p) =>
-                `<img src="${safeGetAvatarUrl(p)}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${p}</span>`,
+                `<img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${escapePlayerHtml(p)}</span>`,
             )
             .join(" ");
         }
@@ -2872,7 +2872,7 @@ window.renderBillardStats = function (
           longHolder.innerHTML = longestMatchPlayers
             .map(
               (p) =>
-                `<img src="${safeGetAvatarUrl(p)}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${p}</span>`,
+                `<img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${escapePlayerHtml(p)}</span>`,
             )
             .join(" ");
         }
@@ -2930,17 +2930,17 @@ window.renderBillardStats = function (
           let holderHtml = "";
           if (efficientPlayers.length === 1) {
             holderHtml = `
-              <img src="${safeGetAvatarUrl(efficientPlayers[0])}" class="stat-card-avatar" alt="${efficientPlayers[0]}" onerror="this.src='logo.png'">
-              <span class="stat-card-player-label">${efficientPlayers[0]}</span>
+              <img src="${escapePlayerHtml(safeGetAvatarUrl(efficientPlayers[0]))}" class="stat-card-avatar" alt="${escapePlayerHtml(efficientPlayers[0])}" onerror="this.src='logo.png'">
+              <span class="stat-card-player-label">${escapePlayerHtml(efficientPlayers[0])}</span>
             `;
           } else {
             const stack = efficientPlayers
               .map(
                 (p) =>
-                  `<img src="${safeGetAvatarUrl(p)}" alt="${p}" onerror="this.src='logo.png'">`,
+                  `<img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" alt="${escapePlayerHtml(p)}" onerror="this.src='logo.png'">`,
               )
               .join("");
-            holderHtml = `<div class="stat-avatar-stack">${stack}</div><span class="stat-card-player-label">${efficientPlayers.join(" & ")}</span>`;
+            holderHtml = `<div class="stat-avatar-stack">${stack}</div><span class="stat-card-player-label">${escapePlayerHtml(efficientPlayers.join(" & "))}</span>`;
           }
           winDurHolder.innerHTML = holderHtml;
         }
@@ -3014,17 +3014,17 @@ window.renderBillardStats = function (
           let holderHtml = "";
           if (slowPlayers.length === 1) {
             holderHtml = `
-              <img src="${safeGetAvatarUrl(slowPlayers[0])}" class="stat-card-avatar" alt="${slowPlayers[0]}" onerror="this.src='logo.png'">
-              <span class="stat-card-player-label">${slowPlayers[0]}</span>
+              <img src="${escapePlayerHtml(safeGetAvatarUrl(slowPlayers[0]))}" class="stat-card-avatar" alt="${escapePlayerHtml(slowPlayers[0])}" onerror="this.src='logo.png'">
+              <span class="stat-card-player-label">${escapePlayerHtml(slowPlayers[0])}</span>
             `;
           } else {
             const stack = slowPlayers
               .map(
                 (p) =>
-                  `<img src="${safeGetAvatarUrl(p)}" alt="${p}" onerror="this.src='logo.png'">`,
+                  `<img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" alt="${escapePlayerHtml(p)}" onerror="this.src='logo.png'">`,
               )
               .join("");
-            holderHtml = `<div class="stat-avatar-stack">${stack}</div><span class="stat-card-player-label">${slowPlayers.join(" & ")}</span>`;
+            holderHtml = `<div class="stat-avatar-stack">${stack}</div><span class="stat-card-player-label">${escapePlayerHtml(slowPlayers.join(" & "))}</span>`;
           }
           matchDurHolder.innerHTML = holderHtml;
         }
@@ -3152,8 +3152,8 @@ window.renderBillardStats = function (
                   <div class="stat-card-main">
                     <div class="stat-card-badge-top" style="color:${cardAccent};">${badgeLabel}</div>
                     <div class="stat-card-holder-row">
-                      <img src="${safeGetAvatarUrl(p.name)}" class="stat-card-avatar" style="border-color:${cardAccent};" onerror="this.style.display='none'">
-                      <span class="stat-card-player-label">${p.name}</span>
+                      <img src="${escapePlayerHtml(safeGetAvatarUrl(p.name))}" class="stat-card-avatar" style="border-color:${cardAccent};" onerror="this.style.display='none'">
+                      <span class="stat-card-player-label">${escapePlayerHtml(p.name)}</span>
                     </div>
                     <div class="stat-card-sublabel">${totalPodium}× auf dem Podium</div>
                   </div>
@@ -3241,7 +3241,7 @@ window.renderBillardStats = function (
             const avatarStack = [t.p1, t.p2]
               .map(
                 (p, pi) =>
-                  `<img src="${safeGetAvatarUrl(p)}" class="stat-card-avatar" alt="${p}" onerror="this.style.display='none'" style="border-radius:10px; border:2px solid ${t.synergyColor}; margin-left:${pi > 0 ? "-10px" : "0"}; z-index:${2 - pi}; width:32px; height:32px;">`,
+                  `<img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="stat-card-avatar" alt="${escapePlayerHtml(p)}" onerror="this.style.display='none'" style="border-radius:10px; border:2px solid ${t.synergyColor}; margin-left:${pi > 0 ? "-10px" : "0"}; z-index:${2 - pi}; width:32px; height:32px;">`,
               )
               .join("");
             const rankBadge = medals[idx]
@@ -3263,7 +3263,7 @@ window.renderBillardStats = function (
                 </div>
                 <div class="stat-card-holder-row" style="margin-top:6px; gap:8px;">
                   <div class="stat-avatar-stack" style="display:flex; align-items:center;">${avatarStack}</div>
-                  <span class="stat-card-player-label" style="font-size:14px; font-weight:900;">${t.name}</span>
+                  <span class="stat-card-player-label" style="font-size:14px; font-weight:900;">${escapePlayerHtml(t.name)}</span>
                 </div>
                 <div class="stat-card-sublabel" style="margin-top:4px;">
                   ${t.wins} Siege / ${t.games} Spiele · ${streakText} · Ø ${t.avgRest} Restkugeln
@@ -3360,20 +3360,20 @@ window.renderBillardStats = function (
             const avatarStack1 = d.p1Arr
               .map(
                 (p, pi) =>
-                  `<img src="${safeGetAvatarUrl(p)}" class="stat-card-avatar" alt="${p}" onerror="this.style.display='none'" style="border-radius:10px; border:2px solid #ffd60a; margin-left:${pi > 0 ? "-10px" : "0"}; z-index:${2 - pi}; width:30px; height:30px;">`,
+                  `<img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="stat-card-avatar" alt="${escapePlayerHtml(p)}" onerror="this.style.display='none'" style="border-radius:10px; border:2px solid #ffd60a; margin-left:${pi > 0 ? "-10px" : "0"}; z-index:${2 - pi}; width:30px; height:30px;">`,
               )
               .join("");
             const avatarStack2 = d.p2Arr
               .map(
                 (p, pi) =>
-                  `<img src="${safeGetAvatarUrl(p)}" class="stat-card-avatar" alt="${p}" onerror="this.style.display='none'" style="border-radius:10px; border:2px solid #4fc3f7; margin-left:${pi > 0 ? "-10px" : "0"}; z-index:${2 - pi}; width:30px; height:30px;">`,
+                  `<img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="stat-card-avatar" alt="${escapePlayerHtml(p)}" onerror="this.style.display='none'" style="border-radius:10px; border:2px solid #4fc3f7; margin-left:${pi > 0 ? "-10px" : "0"}; z-index:${2 - pi}; width:30px; height:30px;">`,
               )
               .join("");
 
             return `
             <div class="stat-card-modern span-2 cinematic-entry" style="--card-accent: #ffd60a; flex-direction:column; align-items:stretch; gap:10px; margin-bottom:12px; animation-delay: ${0.9 + idx * 0.05}s;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:9.5px; font-weight:800; color:${statusColor}; text-transform:uppercase; letter-spacing:0.6px;">⚡ ${statusText}</span>
+                <span style="font-size:9.5px; font-weight:800; color:${statusColor}; text-transform:uppercase; letter-spacing:0.6px;">⚡ ${escapePlayerHtml(statusText)}</span>
                 <span style="font-size:10px; color:#8e8e93; font-weight:700;">${d.games} ${d.games === 1 ? "Duell" : "Duelle"}</span>
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -3381,7 +3381,7 @@ window.renderBillardStats = function (
                 <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
                   <div class="stat-avatar-stack" style="display:flex; align-items:center;">${avatarStack1}</div>
                   <div style="min-width:0;">
-                    <div class="stat-card-player-label" style="font-size:13px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${d.team1}</div>
+                    <div class="stat-card-player-label" style="font-size:13px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapePlayerHtml(d.team1)}</div>
                     <div class="stat-card-sublabel" style="color:#ffd60a; font-weight:800;">${d.wins1} Siege · ${wr1}%</div>
                   </div>
                 </div>
@@ -3394,7 +3394,7 @@ window.renderBillardStats = function (
                 <!-- Team 2 -->
                 <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0; justify-content:flex-end; text-align:right;">
                   <div style="min-width:0;">
-                    <div class="stat-card-player-label" style="font-size:13px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${d.team2}</div>
+                    <div class="stat-card-player-label" style="font-size:13px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapePlayerHtml(d.team2)}</div>
                     <div class="stat-card-sublabel" style="color:#4fc3f7; font-weight:800;">${d.wins2} Siege · ${wr2}%</div>
                   </div>
                   <div class="stat-avatar-stack" style="display:flex; align-items:center;">${avatarStack2}</div>
@@ -3457,8 +3457,8 @@ window.renderBillardStats = function (
           <div class="stat-card-main">
             <div class="stat-card-badge-top">🟡 Voll-Kugeln · Top-Siegrate</div>
             <div class="stat-card-holder-row">
-              <img src="${safeGetAvatarUrl(topVollarbeiter.n)}" class="stat-card-avatar" onerror="this.style.display='none'" style="border:2px solid #ffcc00;">
-              <span class="stat-card-player-label">${topVollarbeiter.n}</span>
+              <img src="${escapePlayerHtml(safeGetAvatarUrl(topVollarbeiter.n))}" class="stat-card-avatar" onerror="this.style.display='none'" style="border:2px solid #ffcc00;">
+              <span class="stat-card-player-label">${escapePlayerHtml(topVollarbeiter.n)}</span>
             </div>
             <div class="stat-card-sublabel">Beste Winrate · Volle Kugeln</div>
           </div>
@@ -3470,8 +3470,8 @@ window.renderBillardStats = function (
           <div class="stat-card-main">
             <div class="stat-card-badge-top">🔵 Halb-Kugeln · Top-Siegrate</div>
             <div class="stat-card-holder-row">
-              <img src="${safeGetAvatarUrl(topHalbeExperte.n)}" class="stat-card-avatar" onerror="this.style.display='none'" style="border:2px solid #4fc3f7;">
-              <span class="stat-card-player-label">${topHalbeExperte.n}</span>
+              <img src="${escapePlayerHtml(safeGetAvatarUrl(topHalbeExperte.n))}" class="stat-card-avatar" onerror="this.style.display='none'" style="border:2px solid #4fc3f7;">
+              <span class="stat-card-player-label">${escapePlayerHtml(topHalbeExperte.n)}</span>
             </div>
             <div class="stat-card-sublabel">Beste Winrate · Halbe Kugeln</div>
           </div>
@@ -3512,14 +3512,14 @@ window.renderBillardStats = function (
               const winner = parts[0];
               const loser = parts[1];
               return `<div style="display:inline-flex; align-items:center; gap:6px;">
-                <img src="${safeGetAvatarUrl(winner)}" class="stat-card-avatar" alt="${winner}" onerror="this.style.display='none'">
+                <img src="${escapePlayerHtml(safeGetAvatarUrl(winner))}" class="stat-card-avatar" alt="${winner}" onerror="this.style.display='none'">
                 <span class="stat-card-player-label">${winner}</span>
                 <span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">⚔️</span>
-                <img src="${safeGetAvatarUrl(loser)}" class="stat-card-avatar" alt="${loser}" onerror="this.style.display='none'">
+                <img src="${escapePlayerHtml(safeGetAvatarUrl(loser))}" class="stat-card-avatar" alt="${loser}" onerror="this.style.display='none'">
                 <span class="stat-card-player-label" style="color:#94a3b8;">${loser}</span>
               </div>`;
             }
-            return `<span class="stat-card-player-label">${pair}</span>`;
+            return `<span class="stat-card-player-label">${escapePlayerHtml(pair)}</span>`;
           })
           .join(
             '<span style="color:#64748b; font-size:0.8rem; margin:0 6px;">&</span>',
@@ -3560,8 +3560,8 @@ window.renderBillardStats = function (
                   <div class="stat-card-main">
                     <div class="stat-card-badge-top">${badgeLabel}</div>
                     <div class="stat-card-holder-row">
-                      <img src="${safeGetAvatarUrl(item.p)}" class="stat-card-avatar" onerror="this.style.display='none'">
-                      <span class="stat-card-player-label">${item.p}</span>
+                      <img src="${escapePlayerHtml(safeGetAvatarUrl(item.p))}" class="stat-card-avatar" onerror="this.style.display='none'">
+                      <span class="stat-card-player-label">${escapePlayerHtml(item.p)}</span>
                     </div>
                     <div class="stat-card-sublabel">Meiste eigene Anstöße</div>
                   </div>
@@ -3601,9 +3601,9 @@ window.renderBillardStats = function (
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                     <!-- Spieler 1 -->
                     <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
-                      <img src="${safeGetAvatarUrl(m.p1)}" class="stat-card-avatar" onerror="this.style.display='none'" style="border:2px solid #ffcc00; border-radius:10px; width:32px; height:32px;">
+                      <img src="${escapePlayerHtml(safeGetAvatarUrl(m.p1))}" class="stat-card-avatar" onerror="this.style.display='none'" style="border:2px solid #ffcc00; border-radius:10px; width:32px; height:32px;">
                       <div style="min-width:0;">
-                        <div class="stat-card-player-label" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.p1}</div>
+                        <div class="stat-card-player-label" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapePlayerHtml(m.p1)}</div>
                         <div class="stat-card-sublabel">${m.p1_wins}S · ${m.wr1}%</div>
                       </div>
                     </div>
@@ -3615,10 +3615,10 @@ window.renderBillardStats = function (
                     <!-- Spieler 2 -->
                     <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0; justify-content:flex-end; text-align:right;">
                       <div style="min-width:0;">
-                        <div class="stat-card-player-label" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.p2}</div>
+                        <div class="stat-card-player-label" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapePlayerHtml(m.p2)}</div>
                         <div class="stat-card-sublabel">${m.p2_wins}S · ${m.wr2}%</div>
                       </div>
-                      <img src="${safeGetAvatarUrl(m.p2)}" class="stat-card-avatar" onerror="this.style.display='none'" style="border:2px solid #4fc3f7; border-radius:10px; width:32px; height:32px;">
+                      <img src="${escapePlayerHtml(safeGetAvatarUrl(m.p2))}" class="stat-card-avatar" onerror="this.style.display='none'" style="border:2px solid #4fc3f7; border-radius:10px; width:32px; height:32px;">
                     </div>
                   </div>
                   <!-- Progress-Bar -->
@@ -3671,7 +3671,7 @@ window.renderBillardStats = function (
           holder.innerHTML = topStreak
             .map(
               (p) =>
-                `<img src="${safeGetAvatarUrl(p)}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${p}</span>`,
+                `<img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="rec-avatar" onerror="this.style.display='none'"><span class="rec-name">${escapePlayerHtml(p)}</span>`,
             )
             .join(" ");
         }
@@ -4009,7 +4009,7 @@ window.renderBillardStats = function (
               const avatarStack = [r.p1, r.p2]
                 .map(
                   (p, pi) =>
-                    `<img src="${safeGetAvatarUrl(p)}" class="stat-card-avatar" alt="${p}" onerror="this.style.display='none'" style="border-radius:10px; border:2px solid ${r.synergyColor}; margin-left:${pi > 0 ? "-10px" : "0"}; z-index:${2 - pi}; width:30px; height:30px;">`,
+                    `<img src="${escapePlayerHtml(safeGetAvatarUrl(p))}" class="stat-card-avatar" alt="${escapePlayerHtml(p)}" onerror="this.style.display='none'" style="border-radius:10px; border:2px solid ${r.synergyColor}; margin-left:${pi > 0 ? "-10px" : "0"}; z-index:${2 - pi}; width:30px; height:30px;">`,
                 )
                 .join("");
 
@@ -4022,7 +4022,7 @@ window.renderBillardStats = function (
                     </div>
                     <div class="stat-card-holder-row" style="margin-top:6px; gap:8px;">
                       <div class="stat-avatar-stack" style="display:flex; align-items:center;">${avatarStack}</div>
-                      <span class="stat-card-player-label" style="font-size:14px; font-weight:900;">${r.name}</span>
+                      <span class="stat-card-player-label" style="font-size:14px; font-weight:900;">${escapePlayerHtml(r.name)}</span>
                     </div>
                     <div class="stat-card-sublabel" style="margin-top:4px;">
                       ${r.wins} Siege / ${r.losses} Niederlagen · ${r.games} Matches (${r.wr}%)
@@ -4195,14 +4195,14 @@ window.renderBillardStats = function (
         const cardAccent = isFirst ? "#30d158" : "#ffcc00";
 
         html += `
-              <div onclick="window.openPlayerProfile('${r.name}')" class="stat-card-modern cinematic-entry ${isFirst ? "rank-1-card" : ""}" style="--card-accent: ${cardAccent}; margin-bottom:10px; cursor:pointer; animation-delay: ${0.5 + i * 0.05}s;">
+              <div data-player="${escapePlayerHtml(r.name)}" onclick="window.openPlayerProfile(this.dataset.player)" class="stat-card-modern cinematic-entry ${isFirst ? "rank-1-card" : ""}" style="--card-accent: ${cardAccent}; margin-bottom:10px; cursor:pointer; animation-delay: ${0.5 + i * 0.05}s;">
                 <div class="stat-card-main">
                   <div class="stat-card-badge-top">${rankLabel}</div>
                   <div class="stat-card-holder-row">
                     <div class="avatar-frame ${streakClass}">
-                      <img src="${safeGetAvatarUrl(r.name)}" onerror="this.style.display='none'" class="stat-card-avatar" style="border-radius:10px; width:30px; height:30px;">
+                      <img src="${escapePlayerHtml(safeGetAvatarUrl(r.name))}" onerror="this.style.display='none'" class="stat-card-avatar" style="border-radius:10px; width:30px; height:30px;">
                     </div>
-                    <span class="stat-card-player-label" style="color:${getPlayerColor(r.name)};">${r.name}${streakBadge}</span>
+                    <span class="stat-card-player-label" style="color:${getPlayerColor(r.name)};">${escapePlayerHtml(r.name)}${streakBadge}</span>
                   </div>
                   <div class="stat-card-sublabel">${matchesSubtitle}</div>
                 </div>
@@ -4481,14 +4481,14 @@ window.renderBillardStats = function (
         const deltaSign = r.eloDelta > 0 ? `+${r.eloDelta}` : `${r.eloDelta}`;
 
         listHtml += `
-              <div onclick="window.openPlayerProfile('${r.name}')" class="stat-card-modern cinematic-entry" style="--card-accent: ${cardAccent}; margin-bottom:10px; cursor:pointer; animation-delay: ${0.5 + i * 0.05}s;">
+              <div data-player="${escapePlayerHtml(r.name)}" onclick="window.openPlayerProfile(this.dataset.player)" class="stat-card-modern cinematic-entry" style="--card-accent: ${cardAccent}; margin-bottom:10px; cursor:pointer; animation-delay: ${0.5 + i * 0.05}s;">
                 <div class="stat-card-main">
                   <div class="stat-card-badge-top">${badgeLabel}</div>
                   <div class="stat-card-holder-row">
                     <div class="avatar-frame ${streakClass}">
-                      <img src="${safeGetAvatarUrl(r.name)}" onerror="this.style.display='none'" class="stat-card-avatar" style="border-radius:10px; width:30px; height:30px;">
+                      <img src="${escapePlayerHtml(safeGetAvatarUrl(r.name))}" onerror="this.style.display='none'" class="stat-card-avatar" style="border-radius:10px; width:30px; height:30px;">
                     </div>
-                    <span class="stat-card-player-label" style="color:${getPlayerColor(r.name)};">${r.name}</span>
+                    <span class="stat-card-player-label" style="color:${getPlayerColor(r.name)};">${escapePlayerHtml(r.name)}</span>
                   </div>
                   <div class="stat-card-sublabel">${labelGames}</div>
                 </div>
@@ -4606,9 +4606,9 @@ window.renderBillardStats = function (
           return `
           <div class="form-player-card">
             <div class="form-player-info">
-              <img src="${avatarUrl}" alt="${name}" class="form-avatar" onerror="this.src='logo.png'" />
+              <img src="${escapePlayerHtml(avatarUrl)}" alt="${escapePlayerHtml(name)}" class="form-avatar" onerror="this.src='logo.png'" />
               <div>
-                <div class="form-name">${name}</div>
+                <div class="form-name">${escapePlayerHtml(name)}</div>
                 <span class="form-streak-badge streak-${streakType}">${streakText}</span>
               </div>
             </div>
@@ -4820,9 +4820,9 @@ window.openPlayerProfile = (name) => {
         : "";
   header.innerHTML = `
                 <div class="avatar-frame ${streakClass}" style="margin-bottom:15px;">
-                    <img loading="lazy" src="${safeGetAvatarUrl(name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" style="width:90px; height:90px; border-radius:22px; border:4px solid var(--accent); object-fit:cover; box-shadow: 0 0 20px rgba(255,204,0,0.5);">
+                    <img loading="lazy" src="${escapePlayerHtml(safeGetAvatarUrl(name))}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" style="width:90px; height:90px; border-radius:22px; border:4px solid var(--accent); object-fit:cover; box-shadow: 0 0 20px rgba(255,204,0,0.5);">
                 </div>
-                <div style="font-size:28px; font-weight:900; color:#fff; text-shadow: 0 0 15px rgba(255,204,0,0.4);">${name}</div>
+                <div style="font-size:28px; font-weight:900; color:#fff; text-shadow: 0 0 15px rgba(255,204,0,0.4);">${escapePlayerHtml(name)}</div>
                 <div style="font-size:10px; color:#8e8e93; font-weight:800; text-transform:uppercase; margin-top:8px; letter-spacing:1.5px;">Spieler-Steckbrief</div>
             `;
 
@@ -4975,12 +4975,12 @@ window.openPlayerProfile = (name) => {
           <div style="display:flex; align-items:center; justify-content:space-between; background: rgba(255, 204, 0, 0.07); border: 1px solid rgba(255, 204, 0, 0.25); border-radius: 12px; padding: 10px 12px;">
             <div style="display:flex; align-items:center; gap:10px;">
               <div style="position:relative;">
-                <img src="${safeGetAvatarUrl(bestPartner.name)}" style="width:36px; height:36px; border-radius:10px; object-fit:cover; border:2px solid #ffd60a;" onerror="this.src='logo.png'">
+                <img src="${escapePlayerHtml(safeGetAvatarUrl(bestPartner.name))}" style="width:36px; height:36px; border-radius:10px; object-fit:cover; border:2px solid #ffd60a;" onerror="this.src='logo.png'">
                 <span style="position:absolute; bottom:-4px; right:-4px; font-size:12px;">🌟</span>
               </div>
               <div>
                 <div style="font-size:9px; color:#ffd60a; font-weight:800; text-transform:uppercase; letter-spacing:0.5px;">Traum-Partner</div>
-                <div style="font-size:14px; font-weight:900; color:#fff;">${bestPartner.name}</div>
+                <div style="font-size:14px; font-weight:900; color:#fff;">${escapePlayerHtml(bestPartner.name)}</div>
               </div>
             </div>
             <div style="text-align:right;">
@@ -4999,12 +4999,12 @@ window.openPlayerProfile = (name) => {
           <div style="display:flex; align-items:center; justify-content:space-between; background: rgba(255, 69, 58, 0.07); border: 1px solid rgba(255, 69, 58, 0.25); border-radius: 12px; padding: 10px 12px;">
             <div style="display:flex; align-items:center; gap:10px;">
               <div style="position:relative;">
-                <img src="${safeGetAvatarUrl(worstPartner.name)}" style="width:36px; height:36px; border-radius:10px; object-fit:cover; border:2px solid #ff453a;" onerror="this.src='logo.png'">
+                <img src="${escapePlayerHtml(safeGetAvatarUrl(worstPartner.name))}" style="width:36px; height:36px; border-radius:10px; object-fit:cover; border:2px solid #ff453a;" onerror="this.src='logo.png'">
                 <span style="position:absolute; bottom:-4px; right:-4px; font-size:12px;">⚡</span>
               </div>
               <div>
                 <div style="font-size:9px; color:#ff453a; font-weight:800; text-transform:uppercase; letter-spacing:0.5px;">Wackel-Partner</div>
-                <div style="font-size:14px; font-weight:900; color:#fff;">${worstPartner.name}</div>
+                <div style="font-size:14px; font-weight:900; color:#fff;">${escapePlayerHtml(worstPartner.name)}</div>
               </div>
             </div>
             <div style="text-align:right;">
@@ -5122,7 +5122,7 @@ window.openMatchDetails = (index) => {
       .map(
         (n) => `
                     <div class="avatar-frame ${effectClass}" style="position:relative; width:${size}px; height:${size}px; min-width:${size}px;">
-                        <img loading="lazy" src="${safeGetAvatarUrl(n)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" style="position:absolute; top:0; left:0; width:${size}px; height:${size}px; border-radius:12px; object-fit:cover; border:2px solid rgba(255,255,255,0.2); z-index:2; background:transparent; ${effectClass === "match-shame" ? "filter: grayscale(0.1); opacity: 0.9;" : ""}">
+                        <img loading="lazy" src="${escapePlayerHtml(safeGetAvatarUrl(n))}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" style="position:absolute; top:0; left:0; width:${size}px; height:${size}px; border-radius:12px; object-fit:cover; border:2px solid rgba(255,255,255,0.2); z-index:2; background:transparent; ${effectClass === "match-shame" ? "filter: grayscale(0.1); opacity: 0.9;" : ""}">
                         <div style="display:none; width:${size}px; height:${size}px; border-radius:12px; background:rgba(255,255,255,0.05); align-items:center; justify-content:center; font-size:${size * 0.5}px; border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.2);">👤</div>
                     </div>
                 `,
@@ -5134,12 +5134,12 @@ window.openMatchDetails = (index) => {
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
                     <div style="flex:1; text-align:center; opacity:${isWin1 ? "1" : "0.5"}; transform:${isWin1 ? "scale(1.1)" : "scale(0.95) translateY(5px)"}; transition:all 0.3s;">
                         <div style="display:flex; justify-content:center; gap:12px; margin-bottom:10px;">${getAvatarStack(g.p1, 50, isWin1 ? "streak-fire" : "match-shame")}</div>
-                        <div style="font-weight:900; font-size:16px; color:#fff;">${g.p1 || "-"}</div>
+                        <div style="font-weight:900; font-size:16px; color:#fff;">${escapePlayerHtml(g.p1 || "-")}</div>
                     </div>
                     <div style="padding:0 15px; font-weight:900; color:#8e8e93; font-size:12px;">VS</div>
                     <div style="flex:1; text-align:center; opacity:${isWin2 ? "1" : "0.5"}; transform:${isWin2 ? "scale(1.1)" : "scale(0.95) translateY(5px)"}; transition:all 0.3s;">
                         <div style="display:flex; justify-content:center; gap:12px; margin-bottom:10px;">${getAvatarStack(g.p2, 50, isWin2 ? "streak-fire" : "match-shame")}</div>
-                        <div style="font-weight:900; font-size:16px; color:#fff;">${g.p2 || "-"}</div>
+                        <div style="font-weight:900; font-size:16px; color:#fff;">${escapePlayerHtml(g.p2 || "-")}</div>
                     </div>
                 </div>
 
@@ -5161,8 +5161,8 @@ window.openMatchDetails = (index) => {
                         <span style="color:#8e8e93;">Restkugeln</span><span style="color:#fff; font-weight:800;">${g.l || 0}</span>
                     </div>
                     <div style="display:flex; justify-content:center; gap:20px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.06);">
-                        <div style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:#8e8e93;">${window.getBallIcon ? window.getBallIcon(g.bt1) : ""} ${g.p1 || ""}</div>
-                        <div style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:#8e8e93;">${window.getBallIcon ? window.getBallIcon(g.bt2) : ""} ${g.p2 || ""}</div>
+                        <div style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:#8e8e93;">${window.getBallIcon ? window.getBallIcon(g.bt1) : ""} ${escapePlayerHtml(g.p1 || "")}</div>
+                        <div style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:#8e8e93;">${window.getBallIcon ? window.getBallIcon(g.bt2) : ""} ${escapePlayerHtml(g.p2 || "")}</div>
                     </div>
                 </div>
 
@@ -5176,8 +5176,8 @@ window.openMatchDetails = (index) => {
                             ([playerName, achs], pIdx) => `
                             <div class="card" style="margin-bottom:0; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding: 15px; border-radius: 20px; animation: ach-card-enter 0.5s ease-out forwards; animation-delay: ${pIdx * 0.1}s; opacity: 0;">
                                 <div style="font-weight:900; font-size:14px; color:var(--accent); margin-bottom:12px; display:flex; align-items:center; gap:8px;">
-                                    <img loading="lazy" src="${safeGetAvatarUrl(playerName)}" style="width:20px; height:20px; border-radius:50%; border:1px solid var(--accent); object-fit:cover;">
-                                    ${playerName} hat erreicht:
+                                    <img loading="lazy" src="${escapePlayerHtml(safeGetAvatarUrl(playerName))}" style="width:20px; height:20px; border-radius:50%; border:1px solid var(--accent); object-fit:cover;">
+                                    ${escapePlayerHtml(playerName)} hat erreicht:
                                 </div>
                                 ${achs
                                   .map((ach, aIdx) => {
@@ -5248,7 +5248,7 @@ window.renderHistory = function renderHistory(statsToRender) {
           ? safeGetAvatarUrl(n)
           : `avatars/${n}.webp`;
         const margin = pIdx === names.length - 1 ? "0" : "-10px";
-        return `<img loading="lazy" src="${src}" class="match-avatar-chip" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'" style="width:${size}px; height:${size}px; margin-right:${margin}; position:relative; z-index:${names.length - pIdx};">
+        return `<img loading="lazy" src="${escapePlayerHtml(src)}" class="match-avatar-chip" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex'" style="width:${size}px; height:${size}px; margin-right:${margin}; position:relative; z-index:${names.length - pIdx};">
                 <div class="match-avatar-chip" style="display:none; width:${size}px; height:${size}px; background:#1e293b; align-items:center; justify-content:center; font-size:${Math.round(size * 0.55)}px; margin-right:${margin}; position:relative; z-index:${names.length - pIdx};">👤</div>`;
       })
       .join("");
@@ -5317,11 +5317,11 @@ window.renderHistory = function renderHistory(statsToRender) {
                   isTop1 ? "18px" : "14px"
                 }; font-weight: 800; min-width: 24px; text-align: center;">${medal}</span>
                 <div style="display: flex; position: relative; margin-right: 4px;">
-                  <img src="${av1}" style="width: 28px; height: 28px; border-radius: 50%; border: 2px solid #0a84ff; position: relative; z-index: 2;" onerror="this.style.display='none'">
-                  <img src="${av2}" style="width: 28px; height: 28px; border-radius: 50%; border: 2px solid #30d158; position: relative; margin-left: -10px; z-index: 1;" onerror="this.style.display='none'">
+                  <img src="${escapePlayerHtml(av1)}" style="width: 28px; height: 28px; border-radius: 50%; border: 2px solid #0a84ff; position: relative; z-index: 2;" onerror="this.style.display='none'">
+                  <img src="${escapePlayerHtml(av2)}" style="width: 28px; height: 28px; border-radius: 50%; border: 2px solid #30d158; position: relative; margin-left: -10px; z-index: 1;" onerror="this.style.display='none'">
                 </div>
                 <div style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                  <div style="font-size: 13px; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis;">${d.name}</div>
+                  <div style="font-size: 13px; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis;">${escapePlayerHtml(d.name)}</div>
                   <div style="font-size: 10.5px; color: rgba(255, 255, 255, 0.6);">${d.wins}S / ${d.losses}N · ${d.games} Matches</div>
                 </div>
               </div>
@@ -5469,14 +5469,14 @@ window.renderHistory = function renderHistory(statsToRender) {
               <div class="match-team ${isWin1 ? "winner" : "loser"}">
                   <div style="display:flex; flex-shrink:0;">${getAv(g.p1, isWin1, 32)}</div>
                   <div style="min-width:0; overflow:hidden;">
-                      <div class="match-player-name">${g.p1} ${isWin1 ? "👑" : ""}</div>
+                      <div class="match-player-name">${escapePlayerHtml(g.p1)} ${isWin1 ? "👑" : ""}</div>
                       <div class="match-team-sub">${sub1Parts.join(" <span>•</span> ")}</div>
                   </div>
               </div>
               <div class="match-vs-badge">VS</div>
               <div class="match-team right ${isWin2 ? "winner" : "loser"}">
                   <div style="min-width:0; overflow:hidden;">
-                      <div class="match-player-name">${isWin2 ? "👑 " : ""}${g.p2}</div>
+                      <div class="match-player-name">${isWin2 ? "👑 " : ""}${escapePlayerHtml(g.p2)}</div>
                       <div class="match-team-sub">${sub2Parts.join(" <span>•</span> ")}</div>
                   </div>
                   <div style="display:flex; flex-shrink:0;">${getAv(g.p2, isWin2, 32)}</div>
@@ -5485,7 +5485,7 @@ window.renderHistory = function renderHistory(statsToRender) {
           <div class="match-card-footer">
               <div style="display:flex; align-items:center; gap:8px;">
                   <div class="match-winner-callout">
-                      <span>🏆 Sieger: ${winnerName}${calloutReason}</span>
+                      <span>🏆 Sieger: ${escapePlayerHtml(winnerName)}${calloutReason}</span>
                   </div>
                   <div class="match-elo-pill">${delta > 0 ? "+" : ""}${delta} ELO</div>
               </div>
@@ -5857,14 +5857,14 @@ window.updateInteractiveH2H = function () {
   if (p1Sel.options.length < spieler.length) {
     const prev1 = p1Sel.value;
     p1Sel.innerHTML = spieler
-      .map((p) => `<option value="${p}">${p}</option>`)
+      .map((p) => `<option value="${escapePlayerHtml(p)}">${escapePlayerHtml(p)}</option>`)
       .join("");
     p1Sel.value = prev1 && spieler.includes(prev1) ? prev1 : spieler[0];
   }
   if (p2Sel.options.length < spieler.length) {
     const prev2 = p2Sel.value;
     p2Sel.innerHTML = spieler
-      .map((p) => `<option value="${p}">${p}</option>`)
+      .map((p) => `<option value="${escapePlayerHtml(p)}">${escapePlayerHtml(p)}</option>`)
       .join("");
     p2Sel.value =
       prev2 && spieler.includes(prev2) && prev2 !== p1Sel.value
@@ -5958,9 +5958,9 @@ window.updateInteractiveH2H = function () {
       <div class="h2h-radar-card">
         <div class="h2h-fighters-row">
           <div class="h2h-fighter">
-            <img src="${safeAvatar(p1)}" class="h2h-fighter-avatar" onerror="this.style.display='none'">
+            <img src="${escapePlayerHtml(safeAvatar(p1))}" class="h2h-fighter-avatar" onerror="this.style.display='none'">
             <div>
-              <div class="h2h-fighter-name">${p1}</div>
+              <div class="h2h-fighter-name">${escapePlayerHtml(p1)}</div>
               <div class="h2h-fighter-elo">${Math.round(elo1)} ELO</div>
             </div>
           </div>
@@ -5969,17 +5969,17 @@ window.updateInteractiveH2H = function () {
             <div style="font-size: 0.72rem; font-weight: 700; color: #94a3b8;">${isSession ? "Heute noch kein Duell" : "Kein direktes Duell im Zeitraum"}</div>
           </div>
           <div class="h2h-fighter right">
-            <img src="${safeAvatar(p2)}" class="h2h-fighter-avatar" onerror="this.style.display='none'">
+            <img src="${escapePlayerHtml(safeAvatar(p2))}" class="h2h-fighter-avatar" onerror="this.style.display='none'">
             <div style="text-align: right;">
-              <div class="h2h-fighter-name">${p2}</div>
+              <div class="h2h-fighter-name">${escapePlayerHtml(p2)}</div>
               <div class="h2h-fighter-elo">${Math.round(elo2)} ELO</div>
             </div>
           </div>
         </div>
         <div class="h2h-bar-wrap">
           <div class="h2h-bar-labels">
-            <span style="color: #30d158;">${p1} (50%)</span>
-            <span style="color: #ff453a;">${p2} (50%)</span>
+            <span style="color: #30d158;">${escapePlayerHtml(p1)} (50%)</span>
+            <span style="color: #ff453a;">${escapePlayerHtml(p2)} (50%)</span>
           </div>
           <div class="h2h-bar-bg">
             <div class="h2h-bar-fill-left" style="width: 50%;"></div>
@@ -6087,7 +6087,7 @@ window.updateInteractiveH2H = function () {
     .map((g) => {
       const isP1 = (g.w === 1 && g.p1 === p1) || (g.w === 2 && g.p2 === p1);
       const winnerName = isP1 ? p1 : p2;
-      return `<div class="h2h-form-dot ${isP1 ? "dot-p1" : "dot-p2"}" title="${winnerName} (${g.d || ""})">${isP1 ? p1[0] : p2[0]}</div>`;
+      return `<div class="h2h-form-dot ${isP1 ? "dot-p1" : "dot-p2"}" title="${escapePlayerHtml(winnerName)} (${escapePlayerHtml(g.d || "")})">${escapePlayerHtml(isP1 ? p1[0] : p2[0])}</div>`;
     })
     .join("");
 
@@ -6162,20 +6162,20 @@ window.updateInteractiveH2H = function () {
     <div class="h2h-radar-card">
       <div class="h2h-fighters-row">
         <div class="h2h-fighter">
-          <img src="${safeAvatar(p1)}" class="h2h-fighter-avatar" onerror="this.style.display='none'">
+          <img src="${escapePlayerHtml(safeAvatar(p1))}" class="h2h-fighter-avatar" onerror="this.style.display='none'">
           <div>
-            <div class="h2h-fighter-name">${p1}</div>
+            <div class="h2h-fighter-name">${escapePlayerHtml(p1)}</div>
             <div class="h2h-fighter-elo">${Math.round(elo1)} ELO</div>
           </div>
         </div>
         <div style="text-align: center;">
           <div style="font-size: 1.4rem; font-weight: 900; color: #fff; letter-spacing: 1px;">${p1Wins} : ${p2Wins}</div>
-          <div style="font-size: 0.72rem; font-weight: 700; color: var(--accent);">${leadText}</div>
+          <div style="font-size: 0.72rem; font-weight: 700; color: var(--accent);">${escapePlayerHtml(leadText)}</div>
         </div>
         <div class="h2h-fighter right">
-          <img src="${safeAvatar(p2)}" class="h2h-fighter-avatar" onerror="this.style.display='none'">
+          <img src="${escapePlayerHtml(safeAvatar(p2))}" class="h2h-fighter-avatar" onerror="this.style.display='none'">
           <div style="text-align: right;">
-            <div class="h2h-fighter-name">${p2}</div>
+            <div class="h2h-fighter-name">${escapePlayerHtml(p2)}</div>
             <div class="h2h-fighter-elo">${Math.round(elo2)} ELO</div>
           </div>
         </div>
@@ -6184,8 +6184,8 @@ window.updateInteractiveH2H = function () {
       <!-- Dual-Tone Progress Bar -->
       <div class="h2h-bar-wrap">
         <div class="h2h-bar-labels">
-          <span style="color: #30d158;">${p1} (${p1Rate}%)</span>
-          <span style="color: #ff453a;">${p2} (${p2Rate}%)</span>
+          <span style="color: #30d158;">${escapePlayerHtml(p1)} (${p1Rate}%)</span>
+          <span style="color: #ff453a;">${escapePlayerHtml(p2)} (${p2Rate}%)</span>
         </div>
         <div class="h2h-bar-bg">
           <div class="h2h-bar-fill-left" style="width: ${p1Rate}%;"></div>
@@ -6204,7 +6204,7 @@ window.updateInteractiveH2H = function () {
       <div class="h2h-insights-grid">
         <div class="h2h-insight-box">
           <div class="h2h-insight-title">⚖️ ELO-Saldo</div>
-          <div class="h2h-insight-val" style="color: ${t1 > t2 ? "#30d158" : t2 > t1 ? "#ff453a" : "#fff"};">${eloTransferText}</div>
+          <div class="h2h-insight-val" style="color: ${t1 > t2 ? "#30d158" : t2 > t1 ? "#ff453a" : "#fff"};">${escapePlayerHtml(eloTransferText)}</div>
         </div>
         <div class="h2h-insight-box">
           <div class="h2h-insight-title">⚡ Anstoß-Vorteil</div>
@@ -6221,7 +6221,7 @@ window.updateInteractiveH2H = function () {
         <div class="h2h-insight-box" style="grid-column: 1 / -1;">
           <div class="h2h-insight-title">🛡️ Tisch-Widerstand (Ø Restkugeln bei Niederlage)</div>
           <div class="h2h-insight-val" style="font-size: 0.88rem;">
-            <span style="color: #30d158;">${p1}: ${p1AvgRest}</span> &nbsp;—&nbsp; <span style="color: #ff453a;">${p2}: ${p2AvgRest}</span>
+            <span style="color: #30d158;">${escapePlayerHtml(p1)}: ${p1AvgRest}</span> &nbsp;—&nbsp; <span style="color: #ff453a;">${escapePlayerHtml(p2)}: ${p2AvgRest}</span>
           </div>
         </div>
       </div>
